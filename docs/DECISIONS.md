@@ -36,5 +36,5 @@ Rejected: PowerShell-only scripts (would not run in Linux CI).
 It is archived and no longer updated; use provider-specific packages only.
 
 ## ADR-009 Pin each library in the phase that first needs it
-Versions verified on PyPI on 26 Sep 2026: langgraph 1.2.12, langchain 1.4.2, langchain-core 1.6.5, pipecat-ai 1.11.0, deepagents (latest per pip index). Exact pins recorded in requirements.txt at install time.
+Versions verified with pip index on 26 Sep 2026: langgraph 1.2.12, langchain 1.4.2, langchain-core 1.6.5, deepagents 0.7.19, pipecat-ai 1.12.0. Re-check at install time; exact pins recorded in requirements.txt when installed.
 Rejected: installing everything now (heavier, harder to learn and debug).
