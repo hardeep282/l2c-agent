@@ -6,7 +6,7 @@ __pycache__/
 *.pyc
 
 # Dataset (large; regenerate with the generator script)
-data/
+data/l2c_dataset/
 
 # Secrets - API keys and passwords
 .env
