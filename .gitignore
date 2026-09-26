@@ -1,0 +1,19 @@
+
+
+# Python virtual environment and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Dataset (large; regenerate with the generator script)
+data/
+
+# Secrets - API keys and passwords
+.env
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Editor and OS clutter
+.vscode/
+Thumbs.db
