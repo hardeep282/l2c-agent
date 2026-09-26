@@ -1,0 +1,42 @@
+
+
+# Assumptions
+
+Every default taken because an input was missing (prompt Section 3), plus environment facts.
+Status: OPEN = to be confirmed by the owner before real use.
+
+| ID | Assumption | Source | Status |
+|---|---|---|---|
+| A-01 | Company "Demo Industries Pvt Ltd", Odisha (GSTIN state 21), turnover Rs 38 Cr so e-invoicing applies | Sec 3 default + synthetic | Synthetic |
+| A-02 | Pilot niche: SS 304/304L/316/316L pipe fittings (buttweld, flanges, forged); HSN 7307xx at 18% GST | Sec 3 default | Verify GST with CA |
+| A-03 | ICP: fabricators, EPC contractors, process OEMs, plant maintenance; order >= Rs 50,000; core East India (OD, WB, JH, CG, BR) | Sec 3 default | Synthetic |
+| A-04 | Cost of capital 12%/yr; overhead 12% of material + conversion | Sec 3 / Sec 9 | Synthetic |
+| A-05 | Margins on price: floor 12%, target 22%, anchor 30%; volume tiers 0/3/6% at 0/500/2000 pcs per line | Sec 3 + generator | Synthetic |
+| A-06 | Risk rates A 0.5%, B 1%, C 1.5%, D advance only; credit days A 45, B 30, C 30, D 0; max 45 without Finance | Sec 3 | Synthetic |
+| A-07 | Quote validity 7 days; re-price if cost moves > 2% | Sec 3 | Synthetic |
+| A-08 | Offers round half-up to Rs 1; the FLOOR rounds UP to Rs 1 (see ADR-005) | Sec 3 + ADR-005 | Deviation logged |
+| A-09 | Business hours Mon-Sat 10:00-18:30 IST; holidays 26 Jan, 15 Aug, 2 Oct only | Sec 3 | Replace with company calendar |
+| A-10 | Call languages en/hi/or; Bengali speakers escalate to a human | Sec 3 | Synthetic |
+| A-11 | Approval channel: web console (FastAPI) | Sec 3 default | - |
+| A-12 | Telephony and WhatsApp: fake adapters first; Exotel interface first | Sec 3 default | - |
+| A-13 | Models are role placeholders: reasoning-large, fast-small, voice-realtime; provider not chosen | Sec 6.2 | OPEN (Q-01) |
+| A-14 | Monthly AI + telephony budget Rs 1,50,000, alerts at 50/80/100% | Sec 3 + generator config | Synthetic |
+| A-15 | Dataset is synthetic (seed 42), generated before Phase 1; IndiaMART field names match CRM API v2 | ADR-006 | - |
+| A-16 | IndiaMART pull every 10-15 min, window <= 7 days, never > 5 hits/min | IndiaMART docs | - |
+| A-17 | Call series 1600 for enquiry responses, 140 for promotional; consent bases as in consent_log | Assumption | OPEN - legal sign-off |
+| A-18 | E-way bill threshold flat Rs 50,000 | Assumption | Verify with CA |
+| A-19 | Kill-switch complaint threshold 2% of contacts | Sec 2 default | - |
+| A-20 | Dev machine Windows 11, Python 3.12.3, Docker Desktop on WSL 2; CI runs on Linux | Environment | - |
+| A-21 | Dataset phone numbers are random and are never dialled | Safety | - |
+
+## Open questions
+
+| ID | Question | Blocks |
+|---|---|---|
+| Q-01 | Which LLM provider(s) and API key for the build? | Phase 4 |
+| Q-02 | Interest gate: current default rule, or stricter (shortlist only after a quote request)? | Phase 3 |
+| Q-03 | LangSmith account for tracing (free tier) or an alternative? | Phase 6 |
+| Q-04 | Real IndiaMART seller account available? (not blocking: fake adapter first) | Phase 3 real adapter |
+| Q-05 | Telephony and WhatsApp providers for shadow mode, or stay on fakes? | Phase 8 |
+| Q-06 | AWS account for deployment? | Phase 11 |
+| Q-07 | Legal sign-off (TRAI, DPDP) - required before ANY real outbound contact | Go-live |
