@@ -38,3 +38,6 @@ It is archived and no longer updated; use provider-specific packages only.
 ## ADR-009 Pin each library in the phase that first needs it
 Versions verified with pip index on 26 Sep 2026: langgraph 1.2.12, langchain 1.4.2, langchain-core 1.6.5, deepagents 0.7.19, pipecat-ai 1.12.0. Re-check at install time; exact pins recorded in requirements.txt when installed.
 Rejected: installing everything now (heavier, harder to learn and debug).
+## ADR-010 Line numbers as keys; no NaN in raw JSON
+Pre-load test found 95 enquiries with NaN in raw_json (invalid JSON) and duplicate SKU lines in 26 quote lines and 6 order lines. Fixed in the generator: empty string for a missing company; line_no added, with keys (quote_id, version, line_no) and (order_id, line_no). No random draws changed, so all other data is identical.
+Rejected: dropping duplicate lines (loses real buyer requests).

@@ -506,6 +506,7 @@ def gen_enquiries(accounts, contacts, acc_truth):
         if variants and rng.random() < 0.2: city_raw = pick(variants)
         enq_id = f"ENQ-{k+1:06d}"
         company_raw = a["company_name"] if (a["company_name"] and rng.random() > 0.12) else ""
+        if not isinstance(company_raw, str): company_raw = ""  # individuals have no company: never emit NaN into JSON
         email_raw = con["email"] if isinstance(con["email"], str) else ""
         mob_raw = fmt_mobile(con["mobile_e164"])
         uq = str(int(9_000_000_000 + (k + 1) * 37 + rng.integers(0, 30)))
@@ -945,8 +946,8 @@ def simulate(enquiries, etruth, accounts, contacts):
                                     policy_version=cards_[0][2]["policy_version"], credit_days=terms_now["credit_days"], advance_pct=terms_now["advance_pct"],
                                     freight_terms=("Ex-works" if terms_now["pickup"] else "FOR destination"), status=status,
                                     total_taxable_inr=float(sum(offer_at(c, pos) * q for (_, q, c) in cards_)), created_by=("AI:deal-desk" if ai else deal["backup_rep"])))
-            for (L, q, c) in cards_:
-                T["quote_lines"].append(dict(quote_id=q_id, version=version, sku=L["sku"], qty=q, atp_status=L["atp_status"], lead_time_days=L["lead_time_days"],
+            for line_no, (L, q, c) in enumerate(cards_, 1):
+                T["quote_lines"].append(dict(quote_id=q_id, version=version, line_no=line_no, sku=L["sku"], qty=q, atp_status=L["atp_status"], lead_time_days=L["lead_time_days"],
                                              substitute_for_grade=L["substitute_for"], material=float(c["material"]), conversion=float(c["conversion"]), overhead=float(c["overhead"]),
                                              packaging=float(c["packaging"]), freight=float(c["freight"]), landed_cost=float(c["landed"]), capital_cost=float(c["capital"]),
                                              risk_cost=float(c["risk"]), cost_to_serve=float(c["cost_to_serve"]), director_floor=float(c["director_floor"]),
@@ -1082,9 +1083,9 @@ def simulate(enquiries, etruth, accounts, contacts):
                                       credit_days=terms_now["credit_days"], advance_pct=adv, freight_terms=("Ex-works" if terms_now["pickup"] else "FOR destination"),
                                       rate_contract=terms_now["rate_contract"], ship_to_city=acc["city"], ship_to_state=acc["state"], order_value_taxable_inr=float(final_val), created_by=("AI:order-invoice" if ai else deal["backup_rep"])))
         scale = final_val / deal_value(cards, final_pos)
-        for (L, q, c) in cards:
+        for line_no, (L, q, c) in enumerate(cards, 1):
             up = r1(offer_at(c, final_pos) * scale)
-            T["order_lines"].append(dict(order_id=order_id, sku=L["sku"], qty=q, unit_price_inr=float(up), line_value_inr=float(up * q), cost_to_serve_unit_inr=float(c["cost_to_serve"])))
+            T["order_lines"].append(dict(order_id=order_id, line_no=line_no, sku=L["sku"], qty=q, unit_price_inr=float(up), line_value_inr=float(up * q), cost_to_serve_unit_inr=float(c["cost_to_serve"])))
         deal["order_id"] = order_id
         acc_orders.setdefault(acc_id, []).append(t_ord)
         finish("won", None, t_ord, "order"); T["deals"].append(deal)

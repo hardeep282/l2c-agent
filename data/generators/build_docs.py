@@ -112,8 +112,8 @@ def sqltype(col, s):
     return "TEXT"
 PK = {"crm/accounts": "account_id", "crm/contacts": "contact_id", "crm/users": "user_id", "reference/products": "sku", "leads/enquiries": "enquiry_id",
       "leads/enquiry_processing": "enquiry_id", "leads/lead_scores": "enquiry_id", "leads/requirements": "requirement_id", "deals/deals": "deal_id",
-      "deals/quotes": "quote_id, version", "deals/quote_lines": "quote_id, version, sku", "deals/negotiation_events": "event_id", "deals/calls": "call_id",
-      "deals/messages": "message_id", "deals/approvals": "approval_id", "o2c/sales_orders": "order_id", "o2c/order_lines": "order_id, sku",
+      "deals/quotes": "quote_id, version", "deals/quote_lines": "quote_id, version, line_no", "deals/negotiation_events": "event_id", "deals/calls": "call_id",
+      "deals/messages": "message_id", "deals/approvals": "approval_id", "o2c/sales_orders": "order_id", "o2c/order_lines": "order_id, line_no",
       "o2c/invoices": "invoice_id", "o2c/payments": "payment_id", "llmops/agent_runs": "run_id", "llmops/tool_calls": "tool_call_id",
       "reference/price_policies": "policy_id, version", "reference/cost_components_monthly": "sku, month", "ops/inventory_snapshot": "sku"}
 FK = {"crm/contacts": [("account_id", "crm_accounts(account_id)")], "deals/deals": [("account_id", "crm_accounts(account_id)"), ("enquiry_id", "leads_enquiries(enquiry_id)"), ("contact_id", "crm_contacts(contact_id)")],
