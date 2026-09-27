@@ -1,0 +1,35 @@
+
+
+# L2C build commands. Run from the project root with the venv active.
+# Recipe lines start with ">" instead of a TAB, so copy-paste can't break them.
+.RECIPEPREFIX = >
+.DEFAULT_GOAL := help
+COMPOSE = docker compose -f infra/docker-compose.yml
+
+.PHONY: help up migrate seed demo down psql
+
+help:
+> @echo make demo    - start Postgres, create tables, load and verify all 51 CSVs
+> @echo make up      - start Postgres and wait until it is healthy
+> @echo make migrate - apply database migrations
+> @echo make seed    - load the dataset and check row counts
+> @echo make psql    - open a SQL prompt inside the database
+> @echo make down    - stop Postgres, data is kept
+
+up:
+> $(COMPOSE) up -d --wait
+
+migrate: up
+> alembic upgrade head
+
+seed: migrate
+> python data/seed.py
+
+demo: seed
+> @echo Demo ready: 51 tables loaded and verified.
+
+down:
+> $(COMPOSE) down
+
+psql:
+> docker exec -it l2c-postgres psql -U l2c -d l2c
