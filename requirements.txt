@@ -1,3 +1,4 @@
+alembic==1.20.0
 asttokens==3.0.2
 colorama==0.4.6
 comm==0.2.3
@@ -10,6 +11,8 @@ ipython_pygments_lexers==1.1.1
 jedi==0.20.0
 jupyter_client==8.10.0
 jupyter_core==5.9.1
+Mako==1.4.3
+MarkupSafe==3.0.3
 matplotlib-inline==0.2.2
 nest-asyncio2==1.7.3
 numpy==2.5.3
