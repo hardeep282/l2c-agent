@@ -2,8 +2,10 @@ alembic==1.20.0
 asttokens==3.0.2
 colorama==0.4.6
 comm==0.2.3
+coverage==7.16.2
 debugpy==1.8.22
 executing==2.2.1
+hypothesis==6.168.2
 iniconfig==2.3.0
 ipykernel==7.3.0
 ipython==9.17.1
@@ -28,10 +30,12 @@ psycopg-binary==3.3.6
 pure_eval==0.2.4
 Pygments==2.21.0
 pytest==9.1.1
+pytest-cov==7.1.0
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.3
 pyzmq==27.2.0
 six==1.17.0
+sortedcontainers==2.4.0
 SQLAlchemy==2.1.1
 stack-data==0.6.3
 tornado==6.5.10
