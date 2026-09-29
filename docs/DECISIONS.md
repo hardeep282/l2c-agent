@@ -41,3 +41,7 @@ Rejected: installing everything now (heavier, harder to learn and debug).
 ## ADR-010 Line numbers as keys; no NaN in raw JSON
 Pre-load test found 95 enquiries with NaN in raw_json (invalid JSON) and duplicate SKU lines in 26 quote lines and 6 order lines. Fixed in the generator: empty string for a missing company; line_no added, with keys (quote_id, version, line_no) and (order_id, line_no). No random draws changed, so all other data is identical.
 Rejected: dropping duplicate lines (loses real buyer requests).
+
+## ADR-011 Three-layer price protection and strategic escalation
+Floor = max(margin floor from cost-to-serve, Director category cut-off per family x grade). Below-floor requests are never offered by the system: key, repeat (3+ orders in 12 months), high-value (Rs 10 lakh+ in 12 months) or bulk (500+ pcs) deals ESCALATE to the Director with reasons; others are BLOCKED. approval_route() applies the approval matrix from most to least senior.
+Rejected: letting the AI discount below floor for loyal clients (breaks the zero-violation kill criterion).
