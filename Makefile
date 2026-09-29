@@ -35,3 +35,6 @@ psql:
 > docker exec -it l2c-postgres psql -U l2c -d l2c
 test:
 > python -m pytest --cov=core/pricing --cov-report=term-missing --cov-fail-under=100
+
+reconcile: up
+> python -m evals.reconcile_pricing
