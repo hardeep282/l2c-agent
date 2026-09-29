@@ -17,3 +17,7 @@ data/l2c_dataset/
 # Editor and OS clutter
 .vscode/
 Thumbs.db
+
+# Test coverage output
+.coverage
+htmlcov/
