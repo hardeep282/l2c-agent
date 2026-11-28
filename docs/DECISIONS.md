@@ -45,3 +45,7 @@ Rejected: dropping duplicate lines (loses real buyer requests).
 ## ADR-011 Three-layer price protection and strategic escalation
 Floor = max(margin floor from cost-to-serve, Director category cut-off per family x grade). Below-floor requests are never offered by the system: key, repeat (3+ orders in 12 months), high-value (Rs 10 lakh+ in 12 months) or bulk (500+ pcs) deals ESCALATE to the Director with reasons; others are BLOCKED. approval_route() applies the approval matrix from most to least senior.
 Rejected: letting the AI discount below floor for loyal clients (breaks the zero-violation kill criterion).
+
+## ADR-012 Overlapping IndiaMART pull windows
+Each pull window starts 5 minutes before the previous End_Time (IndiaMART's advised strategy and prompt Section 8 "overlapping windows"), not exactly at it as the Phase 2 handoff noted. Leads seen twice are dropped on UNIQUE_QUERY_ID. Windows over 7 days are refused in code because IndiaMART would silently return only the last 7 days. Limits live in PullRules and are checked by PullGuard before every request.
+Rejected: back-to-back windows (a lead stamped at the boundary or delayed on IndiaMART's side could be missed).
