@@ -49,3 +49,11 @@ Rejected: letting the AI discount below floor for loyal clients (breaks the zero
 ## ADR-012 Overlapping IndiaMART pull windows
 Each pull window starts 5 minutes before the previous End_Time (IndiaMART's advised strategy and prompt Section 8 "overlapping windows"), not exactly at it as the Phase 2 handoff noted. Leads seen twice are dropped on UNIQUE_QUERY_ID. Windows over 7 days are refused in code because IndiaMART would silently return only the last 7 days. Limits live in PullRules and are checked by PullGuard before every request.
 Rejected: back-to-back windows (a lead stamped at the boundary or delayed on IndiaMART's side could be missed).
+
+## ADR-013 Replay walks the clock forward; the real API keeps only 365 days
+IndiaMART's v2 help page (checked 29 Nov 2026) says data can be fetched for the last 365 days only (code 400), so a real two-year backfill through the API is not possible; older history would need another route such as an export (not verified). The replay runner starts a FakeClock at 2024-10-01 and pulls each window just after it closes, as if the system had been live since then, so every pull obeys the 365-day limit and never asks for a lead before it exists. The fake server mirrors the documented behaviour (7-day silent truncation, 400 over 365 days, 429 under 5 minutes or over 5 hits a minute with a 15-minute block, 204 when empty) so the client is tested against the real rules.
+Rejected: a friendly fake that answers any window (it would hide the 365-day and truncation rules).
+
+## ADR-014 Claude writes project files directly; one check line per step
+From step 3.4 Claude writes files straight into C:\Projects\l2c-agent (folder access granted for this folder only) instead of the learner pasting PowerShell here-strings. The learner runs one line per step, python scripts/check.py <step>, which runs that step's tests and saves the output to logs/check_<step>.txt (git-ignored); Claude reads the log and compares it with the sandbox run. Commands that change the machine (git, docker, make) stay with the learner. Phase gates are unchanged: checkpoint report, build log, prep sheet, skill map, talking points, then approval.
+Rejected: typing into the terminal through computer use (terminals and editors are click-only for computer use, and there is no shell on the laptop in this session).

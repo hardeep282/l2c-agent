@@ -21,3 +21,6 @@ Thumbs.db
 # Test coverage output
 .coverage
 htmlcov/
+
+# Step check logs (read by Claude, not committed)
+logs/

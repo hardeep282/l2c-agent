@@ -40,3 +40,10 @@ Status: OPEN = to be confirmed by the owner before real use.
 | Q-05 | Telephony and WhatsApp providers for shadow mode, or stay on fakes? | Phase 8 |
 | Q-06 | AWS account for deployment? | Phase 11 |
 | Q-07 | Legal sign-off (TRAI, DPDP) - required before ANY real outbound contact | Go-live |
+
+## Assumptions added in Phase 3
+
+| ID | Assumption | Source | Status |
+|---|---|---|---|
+| A-22 | Receiver number field: the replay uses RECEIVERMOBILE, the push API docs show RECEIVER_MOBILE; the lead model accepts both | IndiaMART docs, pull API name unverified | OPEN |
+| A-23 | A successful pull uses the same envelope as errors (CODE 200, STATUS, MESSAGE, TOTAL_RECORDS, RESPONSE); the v2 page shows success only as an image | IndiaMART v2 help page | OPEN - confirm with a real key (Q-04) |
