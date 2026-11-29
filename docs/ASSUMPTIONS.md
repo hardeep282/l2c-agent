@@ -47,3 +47,4 @@ Status: OPEN = to be confirmed by the owner before real use.
 |---|---|---|---|
 | A-22 | Receiver number field: the replay uses RECEIVERMOBILE, the push API docs show RECEIVER_MOBILE; the lead model accepts both | IndiaMART docs, pull API name unverified | OPEN |
 | A-23 | A successful pull uses the same envelope as errors (CODE 200, STATUS, MESSAGE, TOTAL_RECORDS, RESPONSE); the v2 page shows success only as an image | IndiaMART v2 help page | OPEN - confirm with a real key (Q-04) |
+| A-24 | Pull API time format: IndiaMART's v2 page shows DD-Mon-YYYYHH:MM:SS in its example URL (01-Jan-202209:00:00) but DD-MM-YYYYHH:MM:SS in its text; the adapter sends the first | IndiaMART v2 help page | OPEN - confirm with a real key (Q-04) |

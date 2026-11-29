@@ -18,6 +18,12 @@ STEPS = {
          "--cov=adapters.indiamart.fake", "--cov=adapters.indiamart.replay", "--cov-report=term-missing", "-q"],
         [PY, "-m", "adapters.indiamart.replay"],
     ],
+    "3.5": [
+        [PY, "-m", "pytest", "tests/test_indiamart_real.py", "--cov=adapters.indiamart.real",
+         "--cov-report=term-missing", "-q"],
+        [PY, "-m", "pytest", "tests/test_indiamart_models.py", "tests/test_pull_rules.py",
+         "tests/test_indiamart_replay.py", "tests/test_indiamart_real.py", "-q"],
+    ],
 }
 
 
