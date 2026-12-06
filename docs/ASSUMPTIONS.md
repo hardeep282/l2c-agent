@@ -48,6 +48,5 @@ Status: OPEN = to be confirmed by the owner before real use.
 | A-22 | Receiver number field: the replay uses RECEIVERMOBILE, the push API docs show RECEIVER_MOBILE; the lead model accepts both | IndiaMART docs, pull API name unverified | OPEN |
 | A-23 | A successful pull uses the same envelope as errors (CODE 200, STATUS, MESSAGE, TOTAL_RECORDS, RESPONSE); the v2 page shows success only as an image | IndiaMART v2 help page | OPEN - confirm with a real key (Q-04) |
 | A-24 | Pull API time format: IndiaMART's v2 page shows DD-Mon-YYYYHH:MM:SS in its example URL (01-Jan-202209:00:00) but DD-MM-YYYYHH:MM:SS in its text; the adapter sends the first | IndiaMART v2 help page | OPEN - confirm with a real key (Q-04) |
-
 | A-25 | The city alias table (core/leads/places.py) was written after seeing how the generator misspells cities, so its 100% match flatters it; real data will bring unlisted spellings, which are kept and marked unknown | Step 3.6 eval | OPEN - review unknown cities on real data |
 | A-26 | A 10-digit number starting 6-9 is treated as a mobile; TRAI's numbering plan also gives some 6, 7 and 8 sub-levels to landlines, so this is a shape check, not proof | TRAI 2020 numbering recommendations | ACCEPTED - numbers are never dialled (A-21) |
