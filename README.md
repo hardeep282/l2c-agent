@@ -9,7 +9,7 @@ SS 304/316 pipe fittings.
 > **Status (December 2026): paused after Phase 3, step 3.7.**
 > The foundations below are built and tested. **No LLM agent has been built yet**: the
 > first one (reading requirements out of enquiries) was planned for Phase 4. A slimmer
-> MVP will follow.
+> MVP is next (see [Next: a slimmer MVP](#next-a-slimmer-mvp)).
 
 ## What works today
 
@@ -44,6 +44,30 @@ Everything built so far is deterministic, tested Python. In the planned design, 
 do the language work (read requirements, research accounts, draft replies, negotiate),
 while plain code keeps control of what is allowed: the price guardrail, the approval rules,
 and a human sign-off before anything is committed.
+
+## How this differs from IndiaMART's own AI
+
+IndiaMART's Lead Manager already ranks leads by buyer intent and suggests replies, and
+IndiaMART has described its next step: an agent that replies for the seller, learning from
+the seller's past conversations, with each seller choosing how much it may send without
+review ([CIO.com, Nov 2026](https://www.cio.com/article/4243169/from-search-to-decision-how-indiamart-is-scaling-agentic-ai-for-b2b-commerce.html)).
+It also runs IM VANI, a voice AI for buyer calls
+([Indian Television, 2026](https://indiantelevision.com/mam/indiamart-deploys-indias-largest-agentic-ai-commerce-system-with-squadstack-ai)).
+
+This project sits on the seller's side of that line. It knows the seller's own cost model,
+price band and approval rules, and it is designed to carry a deal past the quote into
+order, invoice and payment. The two could work together rather than compete.
+
+## Next: a slimmer MVP
+
+One end-to-end path with a single LLM agent:
+
+IndiaMART lead → normalise and dedupe (built) → interest gate and ICP score → **requirement
+extraction (the only LLM agent)** → pricing engine and guardrail (built) → director
+approval → quote draft.
+
+Left out of the MVP: voice, account research, the LangGraph supervisor, and invoicing and
+payments. Those stay in the full plan below.
 
 ## Planned (not built)
 

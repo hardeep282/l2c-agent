@@ -6,7 +6,7 @@
 .DEFAULT_GOAL := help
 COMPOSE = docker compose -f infra/docker-compose.yml
 
-.PHONY: help up migrate seed demo down psql
+.PHONY: help up migrate seed demo down psql test reconcile
 
 help:
 > @echo make demo    - start Postgres, create tables, load and verify all 51 CSVs
@@ -15,6 +15,8 @@ help:
 > @echo make seed    - load the dataset and check row counts
 > @echo make psql    - open a SQL prompt inside the database
 > @echo make down    - stop Postgres, data is kept
+> @echo make test    - run tests, pricing code must stay at 100 percent coverage
+> @echo make reconcile - re-price the historical quote lines
 
 up:
 > $(COMPOSE) up -d --wait
@@ -33,6 +35,7 @@ down:
 
 psql:
 > docker exec -it l2c-postgres psql -U l2c -d l2c
+
 test:
 > python -m pytest --cov=core/pricing --cov-report=term-missing --cov-fail-under=100
 
