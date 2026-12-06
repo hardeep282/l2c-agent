@@ -61,3 +61,12 @@ Rejected: typing into the terminal through computer use (terminals and editors a
 ## ADR-015 Real IndiaMART adapter: off by default, standard library only
 The real Pull API adapter (adapters/indiamart/real.py) has the same pull(start, end) shape as the fake, so the replay runner can use either. It refuses to call out unless INDIAMART_LIVE=1 and INDIAMART_CRM_KEY are both set in .env, because there is no real seller account yet (Q-04) and real contact needs legal sign-off (Q-07). It uses Python's urllib instead of adding requests or httpx (ADR-009: no new dependency without need), sends times in IST as DD-Mon-YYYYHH:MM:SS (A-24), returns IndiaMART's error envelopes as data, and never puts the key in an error message or repr.
 Rejected: calling the API in tests (tests use a recording stand-in transport; no network).
+
+
+## ADR-016 Back to manual steps from 3.6 (replaces ADR-014)
+From step 3.6 Claude no longer writes files on the laptop. Claude gives complete files in the chat; the learner opens each with code <path>, pastes, saves, runs the step's commands and pastes the output back. The learner commits locally after each step and pushes to GitHub once at the end of Phase 3. scripts/check.py stays in the repo but is no longer used.
+Rejected: continuing direct writes (the learner chose to build every step by hand, as in Phases 1 and 2).
+
+## ADR-017 Dedupe: same buyer and product within 48 hours, unless quantities clash
+An enquiry is linked as a repeat (never deleted) when the same source and query ID arrives again, or when the same buyer (normalised mobile, else email) asks about the same product within 48 hours of their first enquiry for it, unless both messages state quantities and none match. Precision comes before recall: a wrong link can hide a genuine order, a miss only costs a second call. Synthetic data: phone only 41.2% precision; phone + product 98.2% precision, 100% recall; with the quantity check 100% / 100%. The data defines repeats the same way, so this is not a real-world figure, and the quantity check rests on only 4 wrong links.
+Rejected: phone only (295 wrong links); a 7-day window (starts linking new orders); fuzzy text similarity (not needed once phones are normalised and product names come from IndiaMART's catalogue).
