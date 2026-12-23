@@ -91,3 +91,11 @@ Rejected: fuzzy company names (they join strangers; a wrong join shows one buyer
 ## ADR-022 Interest gate levels and next actions (details of ADR-004)
 strong: a direct enquiry (W, P, website form, referral) stating product, size or grade, and quantity, or any repeat buyer. medium: a shared lead (B, BL, WA), a phone call or a named product with details missing, or a buyer who answered our question. weak: catalogue views (V, BIZ) and vague messages. none: noise and other products. Actions: shortlist, ask_details, nurture, reject, or person. Person is for blacklisted accounts, injected text, and repeat buyers asking for something we do not sell, because a loyal buyer is never rejected by a rule. Q-02 stays on this default.
 Rejected: shortlisting only after a quote request (stricter, and would drop complete enquiries that never use the word quote).
+
+## ADR-023 Lead score: a weighted sum anyone can check, separate from the gate
+Seven parts from 0 to 1, weights in points: niche 25, order value 20, geography 15, verified company 15, spec completeness 10, repeat buyer 10, urgency 5. P1 from 70, P2 from 50, P3 below. Every score carries reason codes and the points each part added. The score only orders the queue; the interest gate decides whether to spend time, so a high score cannot shortlist a blacklisted buyer. A customer from before the history starts (customer_since) counts as a repeat buyer.
+Rejected: a trained model now (the wins in this data were drawn from a formula that uses the score, so it would only learn the generator back; revisit with 300+ real outcomes, prompt Section 8).
+
+## ADR-024 Rough order value reuses the pricing engine and is never quoted
+The score needs an order value before any quote exists. It is the Phase 2 target price for the stated lines, with the cost month known at that time, credit grade B terms and grade 304 / schedule 40 when not stated. Details missing from the message may come from the product page the buyer clicked. It is stored for ranking only.
+Rejected: a flat average price per piece (wrong by size: a 6 inch elbow costs many times a half-inch one); a second pricing formula (two sources of truth for money, ADR-002).
