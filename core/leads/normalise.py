@@ -159,6 +159,8 @@ class RawEnquiry:
     pincode: object = None
     product: object = None
     message: object = None
+    category: object = None    # IndiaMART's MCAT name
+    query_type: object = None  # IndiaMART's W, B, BL, P, V, BIZ, WA
 
 
 @dataclass(frozen=True)
@@ -180,6 +182,8 @@ class NormalisedEnquiry:
     message: str | None
     script: str
     language: str
+    category: str | None = None
+    query_type: str | None = None
 
 
 def normalise(raw: RawEnquiry) -> NormalisedEnquiry:
@@ -194,6 +198,7 @@ def normalise(raw: RawEnquiry) -> NormalisedEnquiry:
         state=clean_text(raw.state), pincode=normalise_pincode(raw.pincode),
         product=clean_text(raw.product), message=message,
         script=detect_script(message), language=language_hint(message),
+        category=clean_text(raw.category), query_type=clean_text(raw.query_type),
     )
 
 
@@ -205,4 +210,5 @@ def from_indiamart(lead) -> RawEnquiry:
         email=lead.sender_email or lead.sender_email_alt, company=lead.sender_company,
         city=lead.sender_city, state=lead.sender_state, pincode=lead.sender_pincode,
         product=lead.product_name, message=lead.message,
+        category=lead.mcat_name, query_type=lead.query_type,
     )
