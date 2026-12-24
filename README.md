@@ -7,9 +7,9 @@ and payment. Everything runs on a fully synthetic company, "Demo Industries", wh
 SS 304/316 pipe fittings.
 
 > **Status (December 2026): Phases 0 to 3 are built.** An IndiaMART lead now goes from the
-> raw feed to a scored, prioritised work queue in Postgres. **Phase 4 has started, but no LLM
-> agent has been built yet**: the test set, the marking and the plain-code baseline come first (see
-> [Next: a slimmer MVP](#next-a-slimmer-mvp)).
+> raw feed to a scored, prioritised work queue in Postgres. **Phase 4 is in progress**: the first LLM
+> agent, which reads requirements out of enquiries, is written and tested against a fake network,
+> but has not made a real call or been graded yet (see [Next: a slimmer MVP](#next-a-slimmer-mvp)).
 
 ## What works today
 
@@ -28,7 +28,7 @@ SS 304/316 pipe fittings.
 | Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
 | Requirement baseline (Phase 4, in progress) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 messages Claude wrote to be hard for it |
 
-318 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+347 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
 for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
@@ -43,7 +43,7 @@ for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next
   never depend on those patterns.
 - **The real IndiaMART adapter has never run against the live API** (that needs a seller
   account). Contacting real buyers is disabled until there is legal sign-off.
-- **No LLM call yet.** `agents/` holds only a fake used in tests; `rag/`, `ml/` and `prompts/` are
+- **No real LLM call yet.** The one agent is off by default and ungraded; `rag/` and `ml/` are
   empty placeholders.
 - **The dataset is not in this repository.** Regenerate it with the script (see below).
 
@@ -117,6 +117,7 @@ python -m adapters.indiamart.replay  # replay two years of IndiaMART leads
 make ingest                          # leads in, decisions and work queue out
 make eval-ingest                     # grade every Phase 3 step, write the report
 make eval-extract                    # grade how well buyer messages are read (no LLM yet)
+make read-message                    # read one message; free while the LLM is off
 ```
 
 ## Repository layout
@@ -128,7 +129,10 @@ make eval-extract                    # grade how well buyer messages are read (n
 | `core/clock.py` | A clock that tests can control |
 | `adapters/indiamart/` | Lead model, pull rules, fake API, replay runner, real adapter (off) |
 | `adapters/db/` | Saves leads and decisions in Postgres |
-| `apps/ingest.py` | The `make ingest` command |
+| `agents/` | The one LLM agent (requirement extractor) and its fake |
+| `prompts/` | Versioned prompts |
+| `adapters/llm/` | LLM provider (off), prices and the spending cap |
+| `apps/` | The `make ingest` and `make read-message` commands |
 | `evals/` | Scripts that grade results against the dataset's answer keys |
 | `tests/` | Unit and property tests |
 | `infra/` | Docker Compose and Alembic migrations |
