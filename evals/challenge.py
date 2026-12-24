@@ -10,7 +10,7 @@ from core.leads.requirement import Requirement
 
 FILE = Path("evals/data/requirement_challenge.jsonl")
 RECEIVED = datetime(2026, 12, 21, 11, 0, tzinfo=IST)  # every message counts as received then, so dates are fixed
-PRACTICE, LOCKED = "practice", "locked"
+PRACTICE, WEAK, LOCKED = "practice", "weak", "locked"     # weak: extra practice on the rules v1 broke (ADR-034)
 
 
 @dataclass(frozen=True)

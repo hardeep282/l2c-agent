@@ -6,7 +6,7 @@
 .DEFAULT_GOAL := help
 COMPOSE = docker compose --env-file .env -f infra/docker-compose.yml
 
-.PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest eval-extract read-message eval-llm eval-llm-gold
+.PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest eval-extract read-message eval-llm eval-llm-weak eval-llm-gold
 
 help:
 > @echo make demo    - start Postgres, create tables, load and verify all 51 CSVs
@@ -21,6 +21,7 @@ help:
 > @echo make eval-ingest - grade every Phase 3 step and write the report
 > @echo make eval-extract - grade how well buyer messages are read, no LLM yet
 > @echo make eval-llm - compare plain code, the LLM and a mix on the practice messages, about 3 cents
+> @echo make eval-llm-weak - 14 messages on the rules the last prompt broke, old prompt against new, about 2 cents
 > @echo make eval-llm-gold - the same on 100 synthetic messages, about 5 cents
 > @echo make read-message - read one message with plain code, and with the LLM if it is switched on
 
@@ -62,6 +63,9 @@ read-message:
 
 eval-llm:
 > python -m evals.eval_llm practice
+
+eval-llm-weak:
+> python -m evals.eval_llm weak
 
 eval-llm-gold:
 > python -m evals.eval_llm gold

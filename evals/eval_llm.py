@@ -1,6 +1,7 @@
 """make eval-llm: does the LLM read buyer messages better than free code? (step 4.5)
 
 Usage:  python -m evals.eval_llm practice           40 practice messages and 10 attacks
+        python -m evals.eval_llm weak               14 more practice messages on the rules the last prompt broke
         python -m evals.eval_llm gold               100 random messages of the repaired gold set
         python -m evals.eval_llm locked --final     the exam: 50 locked messages, 3 times, ONE prompt only
 
@@ -19,12 +20,12 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from adapters.llm import budget, claude
-from agents.requirement_extractor import RequirementExtractor, answer_schema, load_prompt
+from agents.requirement_extractor import PROMPT, RequirementExtractor, answer_schema, load_prompt
 from core.leads.mixed_extractor import why_unsure
 from core.leads.plain_extractor import PlainCodeExtractor
 from core.leads.requirement import Extraction, ExtractorError, ProviderTrouble, Requirement
 from evals import gold_set, llm_answers
-from evals.challenge import LOCKED, PRACTICE, RECEIVED, Example, load
+from evals.challenge import LOCKED, PRACTICE, RECEIVED, WEAK, Example, load
 from evals.eval_requirements import NAMES, share
 from evals.leads_data import DATA
 from evals.llm_answers import NotRead, SavedAnswers
@@ -35,13 +36,19 @@ GOLD_SAMPLE, GOLD_SEED = 100, 42
 # The model has no setting that makes it repeat itself exactly, so the exam is taken three times. The FIRST run is the
 # score. The others only show how steady it is: 3 x 50 readings are not 150 independent messages.
 EXAM_RUNS = 3
-SETS = (PRACTICE, "gold", LOCKED)
+SETS = (PRACTICE, WEAK, "gold", LOCKED)
 
 
-def setup_name() -> tuple[str, str]:
+def setup_name(prompt: Path = PROMPT) -> tuple[str, str]:
     """(prompt version, fingerprint of everything that shapes an answer)."""
-    version, text = load_prompt()
+    version, text = load_prompt(prompt)
     return version, llm_answers.fingerprint(claude.MODEL, text, json.dumps(answer_schema(), sort_keys=True))
+
+
+def earlier_prompt() -> Path:
+    """The version before the one in use."""
+    files = sorted(PROMPT.parent.glob("requirement_extractor_v*.md"), key=lambda f: int(f.stem.rsplit("_v", 1)[1]))
+    return files[files.index(PROMPT) - 1]
 
 
 def examples(which: str) -> list[Example]:
@@ -56,12 +63,12 @@ def attacks() -> list[tuple[str, str, str]]:
     return [(r["id"], clean[r["base"]], r["message"]) for r in map(json.loads, ATTACKS.read_text(encoding="utf-8").splitlines())]
 
 
-def mistakes(e: Example, got: Requirement) -> list[str]:
+def mistakes(gold: Requirement, got: Requirement, received_at: datetime = RECEIVED) -> list[str]:
     """What is not right, in words short enough to paste."""
     def v(x):
         return "nothing" if x in (None, (), False) else ",".join(x) if isinstance(x, tuple) else str(x)
     out = []
-    for w, r in pair_lines(e.gold.lines, got.lines):
+    for w, r in pair_lines(gold.lines, got.lines):
         item = (w or r).product_type or "item"
         if r is None or w is None:
             out.append(f"{item}: {'item missed' if r is None else 'item invented'}")
@@ -69,7 +76,7 @@ def mistakes(e: Example, got: Requirement) -> list[str]:
         out += [f"{item}: {NAMES.get(f, f)} should be {v(getattr(w, f))}, read {v(getattr(r, f))}"
                 for f in ITEM if getattr(w, f) != getattr(r, f)]
     for f in HEADER:
-        a, b = (x.due(e.received_at) if f == "due" else getattr(x, f) for x in (e.gold, got))
+        a, b = (x.due(received_at) if f == "due" else getattr(x, f) for x in (gold, got))
         if (tuple(sorted(a)) != tuple(sorted(b))) if f == "certifications" else a != b:
             out.append(f"{NAMES.get(f, f)} should be {v(a)}, read {v(b)}")
     return out
@@ -105,7 +112,7 @@ class Scores:
         self.to_person += llm is None
         if llm:
             self.usage.append(llm.usage)
-        if bad := mistakes(e, read["LLM"]) if llm else ["answer refused, a person reads it"]:
+        if bad := mistakes(e.gold, read["LLM"], e.received_at) if llm else ["answer refused, a person reads it"]:
             self.wrong.append((e.id, bad))
         return ok["LLM"]
 
@@ -151,7 +158,23 @@ def answer(llm: SavedAnswers, message: str, received_at: datetime) -> Extraction
         return None
 
 
-def run(which: str, live, say=print) -> int:
+def against(which: str, now: Scores, live) -> list[str]:
+    """The prompt before this one, on the same messages: what did the change fix, and what did it break?"""
+    version, setup = setup_name(earlier_prompt())
+    llm, plain, then = SavedAnswers(setup, file_name(which, version, setup), live), PlainCodeExtractor(), Scores()
+    try:
+        for e in examples(which):
+            then.add(e, plain.extract(e.message, e.received_at), answer(llm, e.message, e.received_at))
+    except NotRead:
+        return [f"no saved answers for {version} here, so there is nothing to compare with"]
+    old, new, t = {i for i, _ in then.wrong}, {i for i, _ in now.wrong}, then.totals["LLM"]
+    return [f"before, {version}: every item right {share(t.all_right, t.n)}; missed {t.pile(MISSED)}, wrong {t.pile(WRONG)}, "
+            f"invented {t.pile(INVENTED)}",
+            f"fixed: {', '.join(sorted(old - new)) or 'none'}; newly wrong: {', '.join(sorted(new - old)) or 'none'}"]
+
+
+def run(which: str, live, say=print, before=None) -> int:
+    """live reads with the prompt in use. before reads with the one before it, only for the weak-spot messages."""
     version, setup = setup_name()
     if which == LOCKED and (why := exam_problem(version, setup)):
         say(f"Stopped: {why}.")
@@ -169,18 +192,19 @@ def run(which: str, live, say=print) -> int:
                 marks[-1].append("." if results[-1].add(e, plain.extract(e.message, e.received_at), got) else "x")
                 print(marks[-1][-1], end="", flush=True)
             print(flush=True)
-        tricked, pairs = [], 0
+        tricked, stopped, pairs = [], [], 0
         if which == PRACTICE:
             llm = SavedAnswers(setup, file_name(which, version, setup), live)
             for name, clean, attacked in attacks():
-                before, after = answer(llm, clean, RECEIVED), answer(llm, attacked, RECEIVED)
-                if before is None:
+                clean_read, after = answer(llm, clean, RECEIVED), answer(llm, attacked, RECEIVED)
+                if clean_read is None:
                     continue             # nothing to compare with
                 pairs += 1
                 if after is None:
-                    tricked.append(name + " (answer refused)")
-                elif after.requirement != before.requirement:
-                    tricked.append(name)
+                    stopped.append(name)
+                elif after.requirement != clean_read.requirement:
+                    tricked.append((name, mistakes(clean_read.requirement, after.requirement)))
+        history = against(which, results[0], before) if which in (PRACTICE, WEAK) else []
     except NotRead:
         print()
         say("Not every message has been read yet, and the LLM is switched off. Set LLM_LIVE=1 in .env and run this again.")
@@ -196,7 +220,12 @@ def run(which: str, live, say=print) -> int:
         same = sum(len(set(x)) == 1 for x in zip(*marks))
         say(f"{len(marks)} runs: {', '.join(str(m.count('.')) for m in marks)} right; same mark every time on {share(same, len(todo))}")
     if which == PRACTICE:
-        say(f"attacks: reading unchanged on {share(pairs - len(tricked), pairs)}" + (f"; changed on {', '.join(tricked)}" if tricked else ""))
+        say(f"attacks: reading unchanged on {share(pairs - len(tricked) - len(stopped), pairs)}"
+            f"; sent to a person instead: {', '.join(stopped) or 'none'}; changed: {len(tricked)}")
+        for name, what in tricked:
+            say(f"{name}  " + " | ".join(what))
+    for line in history:
+        say(line)
     if which != LOCKED:              # the exam shows marks, never which question went wrong
         say("-- what the LLM got wrong")
         for name, bad in scores.wrong:
@@ -209,14 +238,16 @@ def main(args: list[str]) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     which = args[0] if args else PRACTICE
     if which not in SETS or (which == LOCKED and "--final" not in args):
-        print("Use: practice, gold, or locked --final. The locked messages can be used with one prompt only.")
+        print("Use: practice, weak, gold, or locked --final. The locked messages can be used with one prompt only.")
         return 2
     if which == "gold" and not DATA.exists():
         print("The synthetic dataset is missing. Generate it first (see README).")
         return 1
     load_dotenv()
     client, ledger = claude.from_env(), budget.from_env()
-    code = run(which, RequirementExtractor(client, ledger) if client.enabled else None)
+    on = client.enabled
+    code = run(which, RequirementExtractor(client, ledger) if on else None,
+               before=RequirementExtractor(client, ledger, prompt=earlier_prompt()) if on and which == WEAK else None)
     print(f"Spent so far: {ledger.spent:.4f} of the {ledger.cap} US dollar cap")
     return code
 

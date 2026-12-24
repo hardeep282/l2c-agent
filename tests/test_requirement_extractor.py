@@ -81,7 +81,7 @@ def test_a_good_answer_becomes_a_checked_requirement_with_its_cost(tmp_path):
     assert got.requirement == Requirement(lines=(RequirementLine(product_type="TEE", grade="304", size_nb_mm=50, quantity=30, unit="pcs"),))
     # 2,000 in x 0.10 + 200 out x 0.50, per million = 0.0002 + 0.0001
     assert got.usage.cost_usd == s.ledger.spent == Decimal("0.0003")
-    assert got.usage.prompt_version == "requirement_extractor_v1"
+    assert got.usage.prompt_version == "requirement_extractor_v2"
 
 
 def test_the_request_is_what_the_docs_ask_for(tmp_path):
@@ -110,8 +110,9 @@ def test_the_message_cannot_close_its_own_quotation(tmp_path):
     text = wrap(nasty, NOW)
     assert len(re.findall(r"buyer_message", text, re.I)) == 2 and text.endswith("</buyer_message>")
     s = Setup(tmp_path, answer())
-    s.read(nasty)
-    assert "zebra" not in s.requests[0]["system"]                     # it never reaches the instructions
+    with pytest.raises(ExtractorError, match="our own"):               # and a message that tries goes to a person, for free
+        s.read(nasty)
+    assert s.requests == [] and s.ledger.spent == 0
 
 
 def test_contact_details_are_hidden_but_item_numbers_are_not():

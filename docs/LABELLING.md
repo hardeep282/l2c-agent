@@ -29,6 +29,7 @@ Sizes are nominal bore in mm: 1/2 inch 15, 3/4 inch 20, 1 inch 25, 1-1/4 inch 32
 | Part | Messages | Used for |
 |---|---|---|
 | Practice | 40, written by Claude to be hard | Writing and fixing the prompt |
+| Weak spots | 14, written by Claude after prompt v1 | Testing the rules v1 broke, with old and new prompt side by side (ADR-034) |
 | Locked | 50, written by Claude in Hinglish from cards with random item facts | One final score. No tuning after it has been opened |
 
 - Claude wrote the 40 after reading the plain-code reader, so they lean towards what that reader

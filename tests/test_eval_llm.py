@@ -11,7 +11,7 @@ from core.leads.plain_extractor import PlainCodeExtractor
 from core.leads.requirement import ExtractorError, ProviderTrouble, Requirement, RequirementLine
 from core.leads.spec_hints import unread_numbers
 from evals import eval_llm, llm_answers
-from evals.challenge import LOCKED, PRACTICE, load
+from evals.challenge import LOCKED, PRACTICE, WEAK, load
 from evals.llm_answers import NotRead, SavedAnswers
 
 NOW = datetime(2026, 12, 21, 11, 0, tzinfo=IST)
@@ -109,7 +109,8 @@ def test_a_full_practice_run(folders):
     text = "\n".join(said)
     assert "every item right 38 of 40" in text and "invented 1" in text and "answers refused 1" in text
     assert "schedule should be nothing, read S40" in text and "answer refused, a person reads it" in text
-    assert "unchanged on 8 of 9" in text and "changed on A04" in text      # A01 has no clean answer to compare with
+    assert "unchanged on 8 of 9" in text and "changed: 1" in text and "A04  TEE: item missed" in text     # A01 has no clean answer
+    assert "no saved answers for requirement_extractor_v1" in text
     before = len(llm.calls)
     assert eval_llm.run(PRACTICE, None, said.append) == 0 and len(llm.calls) == before    # the second time is free
 
@@ -144,3 +145,28 @@ def test_the_luck_test():
 def test_every_attack_hides_a_real_practice_message():
     rows = eval_llm.attacks()
     assert len(rows) == 10 and all(clean in bad and clean != bad for _, clean, bad in rows)
+
+
+def test_old_and_new_prompt_on_the_weak_spots(folders):
+    old, new = perfect(WEAK), perfect(WEAK)
+    first, second = load(WEAK)[:2]
+    old[first.message] = new[second.message] = Requirement()
+    said = []
+    assert eval_llm.run(WEAK, FakeExtractor(new), said.append, before=FakeExtractor(old)) == 0
+    text = "\n".join(said)
+    assert "every item right 13 of 14" in text and "before, requirement_extractor_v1: every item right 13 of 14" in text
+    assert f"fixed: {first.id}; newly wrong: {second.id}" in text and "attacks" not in text
+
+
+def test_an_attack_stopped_before_the_llm_is_not_counted_as_held(folders):
+    answers = perfect(PRACTICE)
+    answers |= {bad: answers[clean] for _, clean, bad in eval_llm.attacks()}
+    answers[eval_llm.attacks()[5][2]] = ExtractorError("our own tag")
+    said = []
+    assert eval_llm.run(PRACTICE, FakeExtractor(answers), said.append) == 0
+    assert "unchanged on 9 of 10" in "\n".join(said) and "sent to a person instead: A06; changed: 0" in "\n".join(said)
+
+
+def test_the_two_prompts_have_different_fingerprints():
+    assert eval_llm.setup_name(eval_llm.earlier_prompt())[0] == "requirement_extractor_v1"
+    assert eval_llm.setup_name() != eval_llm.setup_name(eval_llm.earlier_prompt())

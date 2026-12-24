@@ -22,7 +22,7 @@ from adapters.llm.client import FINISHED, LLMClient, LLMError
 from core.leads import requirement as shape
 from core.leads.requirement import Extraction, ExtractorError, ProviderTrouble, Requirement, Usage
 
-PROMPT = Path(__file__).parent.parent / "prompts" / "requirement_extractor_v1.md"
+PROMPT = Path(__file__).parent.parent / "prompts" / "requirement_extractor_v2.md"
 MAX_TOKENS = 1500          # about 15 items; a longer answer is cut off and then refused, never half used
 MAX_CHARS = 4000           # an enquiry is a few lines; anything longer goes to a person
 OVERHEAD_TOKENS = 2000     # the provider adds its own instructions for the answer shape
@@ -114,6 +114,8 @@ class RequirementExtractor:
             return Extraction(requirement=Requirement())       # nothing to read, nothing to pay for
         if len(message) > MAX_CHARS:
             raise ExtractorError(f"the message is longer than {MAX_CHARS} characters")
+        if _TAG.search(message):                               # no buyer types our own tag by accident (attack A06, ADR-034)
+            raise ExtractorError("the message contains our own <buyer_message> tag; not sent to the LLM")
         user = wrap(message, received_at)
         for attempt in range(1, TRIES + 1):
             try:
