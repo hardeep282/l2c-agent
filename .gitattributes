@@ -1,0 +1,3 @@
+# These reports are written by make commands with LF endings. Without this line, Git on Windows
+# expects CRLF, calls an unchanged report "modified" and refuses the next git pull.
+docs/reports/*.md text eol=lf
