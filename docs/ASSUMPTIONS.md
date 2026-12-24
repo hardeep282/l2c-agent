@@ -50,7 +50,16 @@ Status: OPEN = to be confirmed by the owner before real use.
 | A-24 | Pull API time format: IndiaMART's v2 page shows DD-Mon-YYYYHH:MM:SS in its example URL (01-Jan-202209:00:00) but DD-MM-YYYYHH:MM:SS in its text; the adapter sends the first | IndiaMART v2 help page | OPEN - confirm with a real key (Q-04) |
 | A-25 | The city alias table (core/leads/places.py) was written after seeing how the generator misspells cities, so its 100% match flatters it; real data will bring unlisted spellings, which are kept and marked unknown | Step 3.6 eval | OPEN - review unknown cities on real data |
 | A-26 | A 10-digit number starting 6-9 is treated as a mobile; TRAI's numbering plan also gives some 6, 7 and 8 sub-levels to landlines, so this is a shape check, not proof | TRAI 2020 numbering recommendations | ACCEPTED - numbers are never dialled (A-21) |
-| A-27 | The answer keys have label errors. In Hindi and Odia messages the grade or size is written in the text but marked as not given (at least 4 of the 500 gold rows), and 43 gold rows have no message words at all, so nothing can read them | Step 3.9 audit | OPEN - fix or leave out these rows in Phase 4 |
+| A-27 | The answer keys have label errors. In Hindi and Odia messages the grade or size is written in the text but marked as not given (at least 4 of the 500 gold rows), and 43 gold rows have no message words at all, so nothing can read them | Step 3.9 audit | CLOSED in step 4.2 - 43 rows left out, 5 details corrected (ADR-028) |
 | A-28 | IndiaMART query types: W direct enquiry, B and BL buy-lead, P phone call, V and BIZ catalogue view, WA WhatsApp. Website-form and referral enquiries have no type and are treated as direct | IndiaMART help pages, ADR-022 | OPEN - confirm on real leads (Q-04) |
 | A-29 | The stored history score (leads_lead_scores) treats a missing company name or GSTIN as present, a bug in the generator, so its verified-company part is never below 0.8. The dataset is left unchanged; our score does not copy the bug | Step 3.10 comparison | ACCEPTED - synthetic history only |
 | A-30 | Website-form and referral enquiries are read from the seeded leads_enquiries table, standing in for a form export; their product comes from the page the form was sent from | Step 3.11 | OPEN - replace with the real form feed |
+
+## Assumptions added in Phase 4
+
+| ID | Assumption | Source | Status |
+|---|---|---|---|
+| A-31 | Three more kinds of label error in the 500-row gold set: 25 rows name a product, 77 a city and 65 a date that the message never mentions. The products are removed; city and date are not graded on this set | Step 4.2 audit | ACCEPTED - errors that plain code shares could still be hidden |
+| A-32 | A quantity range ("40-50 pcs") is read as its lower number, so no volume discount is given on pieces never ordered | docs/LABELLING.md rule 14 | OPEN - Hardeep to agree |
+| A-33 | A socket-weld elbow is not our product (we list butt-weld elbows), so it is labelled OTHER | Message C34 | OPEN - Hardeep to agree |
+| A-34 | A detail given for one item is not copied to the next unless the buyer says "same", "all", "both" or uses a heading; we ask instead | docs/LABELLING.md rule 7, message C21 | OPEN - Hardeep to agree |

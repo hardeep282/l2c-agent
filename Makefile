@@ -6,7 +6,7 @@
 .DEFAULT_GOAL := help
 COMPOSE = docker compose --env-file .env -f infra/docker-compose.yml
 
-.PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest
+.PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest eval-extract
 
 help:
 > @echo make demo    - start Postgres, create tables, load and verify all 51 CSVs
@@ -19,6 +19,7 @@ help:
 > @echo make test    - run tests, pricing code must stay at 100 percent coverage
 > @echo make reconcile - re-price the historical quote lines
 > @echo make eval-ingest - grade every Phase 3 step and write the report
+> @echo make eval-extract - grade how well buyer messages are read, no LLM yet
 
 up:
 > $(COMPOSE) up -d --wait
@@ -49,3 +50,6 @@ ingest: migrate
 
 eval-ingest:
 > python -m evals.eval_ingest
+
+eval-extract:
+> python -m evals.eval_requirements

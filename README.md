@@ -7,8 +7,8 @@ and payment. Everything runs on a fully synthetic company, "Demo Industries", wh
 SS 304/316 pipe fittings.
 
 > **Status (December 2026): Phases 0 to 3 are built.** An IndiaMART lead now goes from the
-> raw feed to a scored, prioritised work queue in Postgres. **No LLM agent has been built
-> yet**: the first one, which reads requirements out of enquiries, is next (see
+> raw feed to a scored, prioritised work queue in Postgres. **Phase 4 has started, but no LLM
+> agent has been built yet**: the test set, the marking and the plain-code baseline come first (see
 > [Next: a slimmer MVP](#next-a-slimmer-mvp)).
 
 ## What works today
@@ -26,8 +26,9 @@ SS 304/316 pipe fittings.
 | Account match and interest gate (Phase 3) | Joins a lead to a known account only when a key fits exactly one; shortlists buyers who show interest, asks the rest one question | 6,009 of 6,009 matches right with the phone number hidden |
 | Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 21.8%, P2 15.9%, P3 9.1%; rough value is 0.90 of the quote sent (median) |
 | Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
+| Requirement baseline (Phase 4, in progress) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 hand-written ones, which were written to be hard for it |
 
-275 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+313 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
 for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
@@ -42,8 +43,8 @@ for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next
   never depend on those patterns.
 - **The real IndiaMART adapter has never run against the live API** (that needs a seller
   account). Contacting real buyers is disabled until there is legal sign-off.
-- **No LLM or agent code yet.** `agents/`, `rag/`, `ml/` and `prompts/` are empty placeholders
-  for later phases.
+- **No LLM call yet.** `agents/` holds only a fake used in tests; `rag/`, `ml/` and `prompts/` are
+  empty placeholders.
 - **The dataset is not in this repository.** Regenerate it with the script (see below).
 
 ## Agents propose, plain code decides
@@ -74,8 +75,9 @@ IndiaMART lead → normalise and dedupe (built) → interest gate and lead score
 **requirement extraction (the only LLM agent, next)** → pricing engine and guardrail (built) →
 director approval → quote draft.
 
-The agent has a baseline to beat: a plain-code reader already gets every stated detail right in
-97.8% of the synthetic enquiries, so it will be judged on a tougher, hand-written test set.
+The agent has a baseline to beat. A plain-code reader already handles the synthetic enquiries, so
+the LLM will be judged on hand-written messages it has never been tuned on. Baseline and label
+errors: [docs/reports/phase4_baseline.md](docs/reports/phase4_baseline.md).
 
 Left out of the MVP: voice, account research, the LangGraph supervisor, and invoicing and
 payments. Those stay in the full plan below.
@@ -113,6 +115,7 @@ make reconcile                       # re-price the historical quote lines
 python -m adapters.indiamart.replay  # replay two years of IndiaMART leads
 make ingest                          # leads in, decisions and work queue out
 make eval-ingest                     # grade every Phase 3 step, write the report
+make eval-extract                    # grade how well buyer messages are read (no LLM yet)
 ```
 
 ## Repository layout
@@ -139,7 +142,7 @@ make eval-ingest                     # grade every Phase 3 step, write the repor
 - The real IndiaMART adapter is off unless deliberately switched on (ADR-015).
 - Dedupe puts precision first: a wrong link could hide a real order (ADR-017).
 - Injection detection is an alarm; the defence is that no message can reach prices or approvals (ADR-019).
-- The LLM must beat a plain-code baseline to earn its cost (ADR-020).
+- The LLM must beat a plain-code baseline to earn its cost (ADR-020), on messages Claude did not write (ADR-028).
 
 Full list: [docs/DECISIONS.md](docs/DECISIONS.md).
 
