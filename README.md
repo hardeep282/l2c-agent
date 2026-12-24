@@ -6,10 +6,10 @@ sales director's band, the deal is negotiated, a human approves, and it ends in 
 and payment. Everything runs on a fully synthetic company, "Demo Industries", which sells
 SS 304/316 pipe fittings.
 
-> **Status (December 2026): paused after Phase 3, step 3.7.**
-> The foundations below are built and tested. **No LLM agent has been built yet**: the
-> first one (reading requirements out of enquiries) was planned for Phase 4. A slimmer
-> MVP is next (see [Next: a slimmer MVP](#next-a-slimmer-mvp)).
+> **Status (December 2026): Phases 0 to 3 are built.** An IndiaMART lead now goes from the
+> raw feed to a scored, prioritised work queue in Postgres. **No LLM agent has been built
+> yet**: the first one, which reads requirements out of enquiries, is next (see
+> [Next: a slimmer MVP](#next-a-slimmer-mvp)).
 
 ## What works today
 
@@ -22,20 +22,28 @@ SS 304/316 pipe fittings.
 | IndiaMART ingestion (Phase 3) | Lead validation, IndiaMART's pull limits (7-day windows, 5 minutes between pulls, 365-day history), overlapping windows, a strict fake API with a replay runner, and a real adapter that is off by default | Replay: 104 windows, 5,355 of 5,355 leads accepted, 3 overlap duplicates dropped, 0 errors |
 | Normalisation (Phase 3) | Phone numbers to E.164, city names to one spelling, email, PIN code, script and language detection | 6,240 enquiries: phone and city 100%, language 98.9% |
 | Dedupe (Phase 3) | Links a buyer's repeat enquiries: same ID, or same buyer and product within 48 hours, unless the quantities differ | 219 of 219 repeats linked, 0 wrong (phone alone would be 41% precise) |
+| Flags (Phase 3) | Marks other products, job seekers, students, sellers and prompt-injection text; labels, never deletes | Synthetic data 100%; 42 hand-written messages: 71% of noise and 80% of injections caught, no real buyer marked as noise |
+| Account match and interest gate (Phase 3) | Joins a lead to a known account only when a key fits exactly one; shortlists buyers who show interest, asks the rest one question | 6,009 of 6,009 matches right with the phone number hidden |
+| Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 21.8%, P2 15.9%, P3 9.1%; rough value is 0.90 of the quote sent (median) |
+| Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
 
-156 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
-for each Phase 3 module.
+271 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
+[docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
 ## Honest limits
 
 - **All data is synthetic** (seed 42). No real customers, phone numbers or companies.
 - **Perfect scores partly reflect the data.** The city alias list was written after seeing
   how the generator misspells cities, and the generator defines a repeat enquiry the same
-  way the dedupe rules do. These numbers show the rules work as designed, not real-world accuracy.
+  way the dedupe rules do. Past wins were drawn from a formula that uses a similar lead score.
+  These numbers show the rules work as designed, not real-world accuracy.
+- **Pattern rules miss new wording.** The 42 hand-written messages show it. Prices and approvals
+  never depend on those patterns.
 - **The real IndiaMART adapter has never run against the live API** (that needs a seller
   account). Contacting real buyers is disabled until there is legal sign-off.
-- **No LLM or agent code yet.** `agents/`, `rag/`, `ml/`, `prompts/` and `apps/` are empty
-  placeholders for later phases.
+- **No LLM or agent code yet.** `agents/`, `rag/`, `ml/` and `prompts/` are empty placeholders
+  for later phases.
 - **The dataset is not in this repository.** Regenerate it with the script (see below).
 
 ## Agents propose, plain code decides
@@ -62,9 +70,12 @@ order, invoice and payment. The two could work together rather than compete.
 
 One end-to-end path with a single LLM agent:
 
-IndiaMART lead → normalise and dedupe (built) → interest gate and ICP score → **requirement
-extraction (the only LLM agent)** → pricing engine and guardrail (built) → director
-approval → quote draft.
+IndiaMART lead → normalise and dedupe (built) → interest gate and lead score (built) →
+**requirement extraction (the only LLM agent, next)** → pricing engine and guardrail (built) →
+director approval → quote draft.
+
+The agent has a baseline to beat: a plain-code reader already gets every stated detail right in
+97.8% of the synthetic enquiries, so it will be judged on a tougher, hand-written test set.
 
 Left out of the MVP: voice, account research, the LangGraph supervisor, and invoicing and
 payments. Those stay in the full plan below.
@@ -73,7 +84,6 @@ payments. Those stay in the full plan below.
 
 | Phase | Plan |
 |---|---|
-| 3 (rest) | Spam and out-of-niche flags, prompt-injection detection, interest gate, ICP score, database load |
 | 4 | First LLM agent: requirement extraction; buyer reorder and credit models |
 | 5 | Account research, product search (RAG), pitch drafting with cited sources |
 | 6 | LangGraph state machine with a supervisor over the agents |
@@ -101,8 +111,8 @@ python -m pytest -q                  # all tests
 make demo                            # Postgres in Docker, load and verify 51 tables
 make reconcile                       # re-price the historical quote lines
 python -m adapters.indiamart.replay  # replay two years of IndiaMART leads
-python -m evals.eval_normalise       # grade normalisation
-python -m evals.eval_dedupe          # grade dedupe
+make ingest                          # leads in, decisions and work queue out
+make eval-ingest                     # grade every Phase 3 step, write the report
 ```
 
 ## Repository layout
@@ -110,9 +120,11 @@ python -m evals.eval_dedupe          # grade dedupe
 | Folder | Contents |
 |---|---|
 | `core/pricing/` | Pricing engine, guardrail, approval rules |
-| `core/leads/` | Normalisation and dedupe |
+| `core/leads/` | Normalise, dedupe, flags, spec reader, account match, interest gate, order value, score, pipeline |
 | `core/clock.py` | A clock that tests can control |
 | `adapters/indiamart/` | Lead model, pull rules, fake API, replay runner, real adapter (off) |
+| `adapters/db/` | Saves leads and decisions in Postgres |
+| `apps/ingest.py` | The `make ingest` command |
 | `evals/` | Scripts that grade results against the dataset's answer keys |
 | `tests/` | Unit and property tests |
 | `infra/` | Docker Compose and Alembic migrations |
@@ -126,10 +138,13 @@ python -m evals.eval_dedupe          # grade dedupe
 - IndiaMART pulls overlap by 5 minutes, and the lead ID makes re-pulls harmless (ADR-012).
 - The real IndiaMART adapter is off unless deliberately switched on (ADR-015).
 - Dedupe puts precision first: a wrong link could hide a real order (ADR-017).
+- Injection detection is an alarm; the defence is that no message can reach prices or approvals (ADR-019).
+- The LLM must beat a plain-code baseline to earn its cost (ADR-020).
 
 Full list: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ---
 
-Built by Hardeep Bamrah as a portfolio project, with Claude as a coding assistant. Every
-step was run and checked locally.
+Built by Hardeep Bamrah as a portfolio project, with Claude as a coding assistant. Steps up to
+3.7 were built and run step by step on Hardeep's laptop. Steps 3.8 to 3.12 were written and
+tested by Claude at Hardeep's direction (Python 3.12, Postgres 18, Linux).

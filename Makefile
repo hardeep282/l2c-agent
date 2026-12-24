@@ -6,17 +6,19 @@
 .DEFAULT_GOAL := help
 COMPOSE = docker compose -f infra/docker-compose.yml
 
-.PHONY: help up migrate seed demo down psql test reconcile
+.PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest
 
 help:
 > @echo make demo    - start Postgres, create tables, load and verify all 51 CSVs
 > @echo make up      - start Postgres and wait until it is healthy
 > @echo make migrate - apply database migrations
 > @echo make seed    - load the dataset and check row counts
+> @echo make ingest  - pull the leads, decide on each one, save the work queue
 > @echo make psql    - open a SQL prompt inside the database
 > @echo make down    - stop Postgres, data is kept
 > @echo make test    - run tests, pricing code must stay at 100 percent coverage
 > @echo make reconcile - re-price the historical quote lines
+> @echo make eval-ingest - grade every Phase 3 step and write the report
 
 up:
 > $(COMPOSE) up -d --wait
@@ -41,3 +43,9 @@ test:
 
 reconcile: up
 > python -m evals.reconcile_pricing
+
+ingest: migrate
+> python -m apps.ingest
+
+eval-ingest:
+> python -m evals.eval_ingest

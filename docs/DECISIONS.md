@@ -70,3 +70,36 @@ Rejected: continuing direct writes (the learner chose to build every step by han
 ## ADR-017 Dedupe: same buyer and product within 48 hours, unless quantities clash
 An enquiry is linked as a repeat (never deleted) when the same source and query ID arrives again, or when the same buyer (normalised mobile, else email) asks about the same product within 48 hours of their first enquiry for it, unless both messages state quantities and none match. Precision comes before recall: a wrong link can hide a genuine order, a miss only costs a second call. Synthetic data: phone only 41.2% precision; phone + product 98.2% precision, 100% recall; with the quantity check 100% / 100%. The data defines repeats the same way, so this is not a real-world figure, and the quantity check rests on only 4 wrong links.
 Rejected: phone only (295 wrong links); a 7-day window (starts linking new orders); fuzzy text similarity (not needed once phones are normalised and product names come from IndiaMART's catalogue).
+
+## ADR-018 Claude builds steps 3.8 to 3.12 on a branch; the learner pulls and verifies
+On 23 Dec 2026 the learner asked Claude to finish Phase 3 (replaces ADR-016 for these steps). Claude works on the branch phase-3-finish, one commit per step, and opens a pull request; the learner merges it. Laptop files change only through git pull. Results measured in Claude's Linux workspace are marked as such until the learner has run them on the laptop.
+Rejected: writing to the laptop and to GitHub at the same time (two sources of the same change, so Git conflicts).
+
+## ADR-019 Flags label, they never delete; injection detection is an alarm, not the defence
+Niche is read from the product and category names, not the message. A noise flag (job seeker, student, someone selling to us, test message) needs the buyer's own words: a missed call or catalogue click is never noise. "rate?" is weak interest, not noise, although the answer key calls it noise. An injection signal does not reject the enquiry: a real buyer's message can carry one. It is recorded and shown to a person, and Phase 4 must pass every message to the LLM as quoted data. The actual defence is that prices, discounts and approvals live in code that no message can reach (ADR-001, ADR-002, ADR-011).
+Measured: 100% on the synthetic data, which holds only 5 noise and 4 injection texts. On 42 hand-written messages, first run and not tuned afterwards: noise 100% precision, 71% recall; injection 80% precision, 80% recall.
+Rejected: tuning the patterns until the challenge set passes (it would stop measuring anything); an LLM classifier now (Phase 4 decision, and it would need the same protection).
+
+## ADR-020 A plain-code spec reader comes first; the Phase 4 LLM must beat it
+core/leads/spec_hints.py reads product, grade, size, schedule, quantity and timing with patterns, because the gate and the score need them before any LLM exists. A detail that is not stated stays empty. It is scored on enquiries outside the 500-row gold set, which stays unseen for Phase 4. On this synthetic data it gets every detail right in 97.8% of enquiries, and every miss checked on a first-time enquiry was an error in the answer key (A-27), so the gold set cannot show an LLM doing better. Phase 4 needs a harder, hand-written set.
+Rejected: using the dataset's leads_requirements table (it is a simulated LLM output, so it would hide the missing step); waiting for Phase 4 (no gate or score until then).
+
+## ADR-021 Account matching: a key counts only when it fits exactly one account
+Keys in order: mobile, email, business email domain, company name plus city. In the synthetic CRM 432 company names and 194 business email domains are shared, so a key that fits several accounts joins none and is marked ambiguous. Only mobile and email identify a person; the other two only a company. Repeat buyer means customer_since or a first order before the enquiry was received, never after (no looking into the future).
+Rejected: fuzzy company names (they join strangers; a wrong join shows one buyer another buyer's history).
+
+## ADR-022 Interest gate levels and next actions (details of ADR-004)
+strong: a direct enquiry (W, P, website form, referral) stating product, size or grade, and quantity, or any repeat buyer. medium: a shared lead (B, BL, WA), a phone call or a named product with details missing, or a buyer who answered our question. weak: catalogue views (V, BIZ) and vague messages. none: noise and other products. Actions: shortlist, ask_details, nurture, reject, or person. Person is for blacklisted accounts, injected text, and repeat buyers asking for something we do not sell, because a loyal buyer is never rejected by a rule. Q-02 stays on this default.
+Rejected: shortlisting only after a quote request (stricter, and would drop complete enquiries that never use the word quote).
+
+## ADR-023 Lead score: a weighted sum anyone can check, separate from the gate
+Seven parts from 0 to 1, weights in points: niche 25, order value 20, geography 15, verified company 15, spec completeness 10, repeat buyer 10, urgency 5. P1 from 70, P2 from 50, P3 below. Every score carries reason codes and the points each part added. The score only orders the queue; the interest gate decides whether to spend time, so a high score cannot shortlist a blacklisted buyer. A customer from before the history starts (customer_since) counts as a repeat buyer.
+Rejected: a trained model now (the wins in this data were drawn from a formula that uses the score, so it would only learn the generator back; revisit with 300+ real outcomes, prompt Section 8).
+
+## ADR-024 Rough order value reuses the pricing engine and is never quoted
+The score needs an order value before any quote exists. It is the Phase 2 target price for the stated lines, with the cost month known at that time, credit grade B terms and grade 304 / schedule 40 when not stated. Details missing from the message may come from the product page the buyer clicked. It is stored for ranking only.
+Rejected: a flat average price per piece (wrong by size: a 6 inch elbow costs many times a half-inch one); a second pricing formula (two sources of truth for money, ADR-002).
+
+## ADR-025 Ingest: raw leads kept once, one current decision per lead, one transaction
+make ingest stores each lead once under (source, source_id) with its raw record, then decides on every stored lead and saves only decisions that differ. The keys and that comparison make a second run change nothing, not even a timestamp. The run is one transaction, so a failure leaves the database as it was, and an advisory lock makes a second ingest wait. Decisions only use facts from before each enquiry arrived, so feeding leads in over several runs ends exactly where one big run does. Impossible states (a shortlisted lead with injected text, a repeat that is also actioned) are refused by the database itself. Times are read back in IST because the day and the cost month depend on it.
+Rejected: deciding only on new leads (a first enquiry that arrives late would leave an old decision wrong); writing into the seeded leads_* tables (they are history and are reloaded by make seed); an event table of every past decision (useful later, not needed yet: ingest_runs records what changed when).
