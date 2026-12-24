@@ -19,7 +19,7 @@ Status: OPEN = to be confirmed by the owner before real use.
 | A-10 | Call languages en/hi/or; Bengali speakers escalate to a human | Sec 3 | Synthetic |
 | A-11 | Approval channel: web console (FastAPI) | Sec 3 default | - |
 | A-12 | Telephony and WhatsApp: fake adapters first; Exotel interface first | Sec 3 default | - |
-| A-13 | Models are role placeholders: reasoning-large, fast-small, voice-realtime; provider not chosen | Sec 6.2 | OPEN (Q-01) |
+| A-13 | Models are role placeholders: reasoning-large, fast-small, voice-realtime; the small fast one is Claude Haiku 5.5 | Sec 6.2 | Part decided (ADR-030) |
 | A-14 | Monthly AI + telephony budget Rs 1,50,000, alerts at 50/80/100% | Sec 3 + generator config | Synthetic |
 | A-15 | Dataset is synthetic (seed 42), generated before Phase 1; IndiaMART field names match CRM API v2 | ADR-006 | - |
 | A-16 | IndiaMART pull every 10-15 min, window <= 7 days, never > 5 hits/min | IndiaMART docs | - |
@@ -33,8 +33,8 @@ Status: OPEN = to be confirmed by the owner before real use.
 
 | ID | Question | Blocks |
 |---|---|---|
-| Q-01 | Which LLM provider(s) and API key for the build? | Phase 4 |
-| Q-02 | Interest gate: current default rule, or stricter (shortlist only after a quote request)? | Phase 3 |
+| Q-01 | Which LLM provider(s) and API key for the build? | CLOSED: Claude Haiku 5.5, 5 US dollar cap (ADR-030) |
+| Q-02 | Interest gate: current default rule, or stricter (shortlist only after a quote request)? | CLOSED: gate kept, small new buyers go to P3 (ADR-029) |
 | Q-03 | LangSmith account for tracing (free tier) or an alternative? | Phase 6 |
 | Q-04 | Real IndiaMART seller account available? (not blocking: fake adapter first) | Phase 3 real adapter |
 | Q-05 | Telephony and WhatsApp providers for shadow mode, or stay on fakes? | Phase 8 |
@@ -60,6 +60,6 @@ Status: OPEN = to be confirmed by the owner before real use.
 | ID | Assumption | Source | Status |
 |---|---|---|---|
 | A-31 | Three more kinds of label error in the 500-row gold set: 25 rows name a product, 77 a city and 65 a date that the message never mentions. The products are removed; city and date are not graded on this set | Step 4.2 audit | ACCEPTED - errors that plain code shares could still be hidden |
-| A-32 | A quantity range ("40-50 pcs") is read as its lower number, so no volume discount is given on pieces never ordered | docs/LABELLING.md rule 14 | OPEN - Hardeep to agree |
-| A-33 | A socket-weld elbow is not our product (we list butt-weld elbows), so it is labelled OTHER | Message C34 | OPEN - Hardeep to agree |
-| A-34 | A detail given for one item is not copied to the next unless the buyer says "same", "all", "both" or uses a heading; we ask instead | docs/LABELLING.md rule 7, message C21 | OPEN - Hardeep to agree |
+| A-32 | A quantity range ("40-50 pcs") is read as its lower number, so no volume discount is given on pieces never ordered | docs/LABELLING.md rule 14 | AGREED by Hardeep, 24 Dec 2026 |
+| A-33 | A socket-weld elbow is not our product (we list butt-weld elbows), so it is labelled OTHER | Message C34 | AGREED by Hardeep, 24 Dec 2026 |
+| A-34 | A detail given for one item is not copied to the next unless the buyer says "same", "all", "both" or uses a heading; we ask instead | docs/LABELLING.md rule 7, message C21 | AGREED by Hardeep, 24 Dec 2026 |

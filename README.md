@@ -24,11 +24,11 @@ SS 304/316 pipe fittings.
 | Dedupe (Phase 3) | Links a buyer's repeat enquiries: same ID, or same buyer and product within 48 hours, unless the quantities differ | 219 of 219 repeats linked, 0 wrong (phone alone would be 41% precise) |
 | Flags (Phase 3) | Marks other products, job seekers, students, sellers and prompt-injection text; labels, never deletes | Synthetic data 100%; 42 hand-written messages: 71% of noise and 80% of injections caught, no real buyer marked as noise |
 | Account match and interest gate (Phase 3) | Joins a lead to a known account only when a key fits exactly one; shortlists buyers who show interest, asks the rest one question | 6,009 of 6,009 matches right with the phone number hidden |
-| Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 21.8%, P2 15.9%, P3 9.1%; rough value is 0.90 of the quote sent (median) |
+| Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 22.0%, P2 16.8%, P3 13.5%; small orders from new buyers wait in P3; rough value is 0.90 of the quote sent (median) |
 | Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
 | Requirement baseline (Phase 4, in progress) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 hand-written ones, which were written to be hard for it |
 
-313 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+318 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
 for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
