@@ -1,4 +1,4 @@
-"""Load the hand-written requirement messages (step 4.1). Only evals and tests use this."""
+"""Load the labelled requirement messages (step 4.1). Only evals and tests use this."""
 import json
 from collections.abc import Iterator
 from dataclasses import dataclass

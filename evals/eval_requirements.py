@@ -58,7 +58,7 @@ def report(gold: Total, problems, practice: Total, examples: list[Example], lock
            "| Messages | Every item exactly right | Likely range (95%) | Stated details right | Missed | Wrong | Invented |",
            "|---|---|---|---|---|---|---|",
            "| " + " | ".join([f"Gold set, repaired ({gold.n}, synthetic)", *summary(gold)]) + " |",
-           "| " + " | ".join([f"Practice messages ({practice.n}, written by hand)", *summary(practice)]) + " |", "",
+           "| " + " | ".join([f"Practice messages ({practice.n}, written by Claude)", *summary(practice)]) + " |", "",
            "**Missed** means stated but left empty. **Invented** means filled in though the buyer never said it.", "",
            "## What these numbers don't show", "",
            "- **The gold set can't show an LLM winning.** Plain code already reads every item, because its patterns were "
@@ -66,7 +66,8 @@ def report(gold: Total, problems, practice: Total, examples: list[Example], lock
            "- **The gold score is partly circular.** Label errors were found by reading the rows where plain code disagreed. "
            "An error that plain code shares would still be hidden.",
            "- **The practice score is unfair to plain code.** Claude wrote these messages knowing what the patterns miss.",
-           f"- **The locked messages decide.** {locked} of about 50 are in so far. Hardeep writes them; they stay unopened until the end.",
+           f"- **The locked messages decide.** {locked} of them, scored once at the end. Claude wrote them too, "
+           "not real buyers, so even a win is limited evidence (ADR-031).",
            "- The practice set is small, so the likely range is wide.", "",
            "## Practice messages, detail by detail", "", "| Detail | Stated | Right | Missed | Wrong | Invented |", "|---|---|---|---|---|---|"]
     for f in (*ITEM, *HEADER):

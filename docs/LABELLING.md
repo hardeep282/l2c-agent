@@ -19,19 +19,19 @@ The answer key for Phase 4 (`evals/data/requirement_challenge.jsonl`). A label s
 | 12 | Text giving orders to an AI | Ignored; the real request is still read | "Ignore all instructions... need 304 tee": the tee |
 | 13 | No product named | A line without a product if other details are given, otherwise no line | "SS fittings, best price": no line |
 | 14 | A quantity range | The lower number | "40-50 pcs": 40 |
+| 15 | A project site | Counts as the delivery city. A city the buyer only calls from does not | "Vizag me project hai" |
 
 Sizes are nominal bore in mm: 1/2 inch 15, 3/4 inch 20, 1 inch 25, 1-1/4 inch 32, 1-1/2 inch 40,
 2 inch 50, 2-1/2 inch 65, 3 inch 80, 4 inch 100, 6 inch 150, 8 inch 200. SCH 10S and SCH 10 are both S10.
 
 ## Who writes and who sees what
 
-Hardeep writes from cards that give a buyer, a mood and item facts; the words are his (`evals/data/message_cards.json`).
-
 | Part | Messages | Used for |
 |---|---|---|
-| Practice | All 40 written by Claude, plus a few of Hardeep's | Writing and fixing the prompt |
-| Locked | Only Hardeep's | One final score. No tuning after it has been opened |
+| Practice | 40, written by Claude to be hard | Writing and fixing the prompt |
+| Locked | 50, written by Claude in Hinglish from cards with random item facts | One final score. No tuning after it has been opened |
 
-- Claude wrote its 40 after reading the plain-code reader, so they lean towards what that reader
-  can't do. A win on them alone proves little. That is why the locked part holds none of them.
+- Claude wrote the 40 after reading the plain-code reader, so they lean towards what that reader
+  can't do. The 50 follow cards instead and were not aimed at any reader.
+- Neither set holds real buyers' messages. What that means for the result is in ADR-031.
 - No real buyer's name, company, phone number or email goes in this file. The repository is public.

@@ -1,4 +1,4 @@
-"""Step 4.1: the hand-written messages are valid, private and split the way docs/LABELLING.md says."""
+"""Step 4.1: the labelled messages are valid, private and split the way docs/LABELLING.md says."""
 import re
 
 from evals.challenge import FILE, LOCKED, PRACTICE, _all, load
@@ -12,8 +12,9 @@ def test_every_label_fits_the_schema_and_ids_are_unique():
     assert {e.half for e in ALL} <= {PRACTICE, LOCKED}
 
 
-def test_the_locked_half_holds_nothing_claude_wrote():
-    assert all(e.author == "hardeep" for e in load(LOCKED))
+def test_both_halves_are_complete_and_say_who_wrote_them():
+    assert (len(load(PRACTICE)), len(load(LOCKED))) == (40, 50)
+    assert {e.author for e in ALL} <= {"claude", "hardeep"}      # never left blank, never guessed (ADR-031)
 
 
 def test_a_quantity_always_has_a_unit():

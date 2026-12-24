@@ -26,7 +26,7 @@ SS 304/316 pipe fittings.
 | Account match and interest gate (Phase 3) | Joins a lead to a known account only when a key fits exactly one; shortlists buyers who show interest, asks the rest one question | 6,009 of 6,009 matches right with the phone number hidden |
 | Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 22.0%, P2 16.8%, P3 13.5%; small orders from new buyers wait in P3; rough value is 0.90 of the quote sent (median) |
 | Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
-| Requirement baseline (Phase 4, in progress) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 hand-written ones, which were written to be hard for it |
+| Requirement baseline (Phase 4, in progress) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 messages Claude wrote to be hard for it |
 
 318 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
 for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
@@ -76,7 +76,8 @@ IndiaMART lead → normalise and dedupe (built) → interest gate and lead score
 director approval → quote draft.
 
 The agent has a baseline to beat. A plain-code reader already handles the synthetic enquiries, so
-the LLM will be judged on hand-written messages it has never been tuned on. Baseline and label
+the LLM will be judged on 50 held-out messages its prompt was never tuned on. Claude wrote them,
+not real buyers, which limits what a win can prove (ADR-031). Baseline and label
 errors: [docs/reports/phase4_baseline.md](docs/reports/phase4_baseline.md).
 
 Left out of the MVP: voice, account research, the LangGraph supervisor, and invoicing and
@@ -142,7 +143,7 @@ make eval-extract                    # grade how well buyer messages are read (n
 - The real IndiaMART adapter is off unless deliberately switched on (ADR-015).
 - Dedupe puts precision first: a wrong link could hide a real order (ADR-017).
 - Injection detection is an alarm; the defence is that no message can reach prices or approvals (ADR-019).
-- The LLM must beat a plain-code baseline to earn its cost (ADR-020), on messages Claude did not write (ADR-028).
+- The LLM must beat a plain-code baseline to earn its cost (ADR-020).
 
 Full list: [docs/DECISIONS.md](docs/DECISIONS.md).
 

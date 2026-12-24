@@ -5,7 +5,7 @@ Written by `make eval-extract`. **No LLM has been used.** This is the mark an LL
 | Messages | Every item exactly right | Likely range (95%) | Stated details right | Missed | Wrong | Invented |
 |---|---|---|---|---|---|---|
 | Gold set, repaired (457, synthetic) | 457 of 457 (100%) | 99% to 100% | 3166 of 3166 (100%) | 0 | 0 | 0 of 1930 (0%) |
-| Practice messages (40, written by hand) | 9 of 40 (22%) | 12% to 38% | 140 of 286 (49%) | 134 | 12 | 0 of 146 (0%) |
+| Practice messages (40, written by Claude) | 9 of 40 (22%) | 12% to 38% | 140 of 286 (49%) | 134 | 12 | 0 of 146 (0%) |
 
 **Missed** means stated but left empty. **Invented** means filled in though the buyer never said it.
 
@@ -14,7 +14,7 @@ Written by `make eval-extract`. **No LLM has been used.** This is the mark an LL
 - **The gold set can't show an LLM winning.** Plain code already reads every item, because its patterns were written after seeing how the generator phrases enquiries. It can only show an LLM losing.
 - **The gold score is partly circular.** Label errors were found by reading the rows where plain code disagreed. An error that plain code shares would still be hidden.
 - **The practice score is unfair to plain code.** Claude wrote these messages knowing what the patterns miss.
-- **The locked messages decide.** 0 of about 50 are in so far. Hardeep writes them; they stay unopened until the end.
+- **The locked messages decide.** 50 of them, scored once at the end. Claude wrote them too, not real buyers, so even a win is limited evidence (ADR-031).
 - The practice set is small, so the likely range is wide.
 
 ## Practice messages, detail by detail
