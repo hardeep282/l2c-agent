@@ -20,7 +20,7 @@ from pydantic import ValidationError
 from adapters.llm.budget import Ledger
 from adapters.llm.client import FINISHED, LLMClient, LLMError
 from core.leads import requirement as shape
-from core.leads.requirement import Extraction, ExtractorError, Requirement, Usage
+from core.leads.requirement import Extraction, ExtractorError, ProviderTrouble, Requirement, Usage
 
 PROMPT = Path(__file__).parent.parent / "prompts" / "requirement_extractor_v1.md"
 MAX_TOKENS = 1500          # about 15 items; a longer answer is cut off and then refused, never half used
@@ -120,7 +120,7 @@ class RequirementExtractor:
                 return self._once(message, user)
             except LLMError as exc:
                 if not exc.retry or attempt == TRIES:
-                    raise ExtractorError(str(exc)) from None
+                    raise ProviderTrouble(str(exc)) from None
                 self._sleep(2.0 ** attempt)
         raise AssertionError("unreachable")
 

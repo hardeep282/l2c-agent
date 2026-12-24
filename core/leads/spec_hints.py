@@ -38,6 +38,7 @@ _SIZES = frozenset(_INCH_TO_NB.values())
 _URGENT = re.compile(r"\burgent(ly)?\b|\basap\b|\bimmediate(ly)?\b|\bjaldi\b|तुरंत|जल्दी", re.I)
 _WITHIN = re.compile(r"\b(?:within|in)\s+(\d{1,3})\s+days?\b", re.I)
 _BY_DATE = re.compile(r"\b(?:by|before)\s+(\d{1,2}\s+[A-Z][a-z]{2}\s+\d{4})\b")
+_ANGLE = re.compile(r"\b(?:45|90)\s*(?:deg(?:ree)?s?|°|डिग्री)?", re.I)
 _ODIA_DIGITS = str.maketrans("୦୧୨୩୪୫୬୭୮୯०१२३४५६७८९", "01234567890123456789")
 _CRITICAL = 4  # grade, size, quantity, schedule
 
@@ -107,6 +108,24 @@ def read_hints(message: str | None, received_at: datetime) -> SpecHints:
     elif by:
         days = (_date(by.group(1)) - received_at.date()).days if _date(by.group(1)) else None
     return SpecHints(lines, bool(_URGENT.search(text)), days)
+
+
+def unread_numbers(message: str | None) -> tuple[str, ...]:
+    """Numbers in the message that the patterns did not use: a sign that something was missed.
+
+    Only the first grade, size, schedule and quantity of each part are read, so only those are
+    crossed out. "200 pcs. Edit: 150 pcs" leaves 150 over.
+    """
+    text = _BY_DATE.sub(" ", _WITHIN.sub(" ", buyer_words(message).translate(_ODIA_DIGITS)))
+    left: list[str] = []
+    for part in re.split(r"[;\n]", text):
+        if _product_type(part):
+            size = _DN if _DN.search(part) else _INCH
+            # One at a time and in this order, so "2 inch 304" loses the size and the grade, not a mix of both.
+            for rule in (_GRADE, size, _SCHEDULE, _QTY, _ANGLE):
+                part = rule.sub(" ", part, count=1)
+        left += re.findall(r"\d+(?:[./]\d+)?", part)
+    return tuple(left)
 
 
 def _date(text: str) -> date | None:

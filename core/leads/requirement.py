@@ -82,6 +82,10 @@ class ExtractorError(RuntimeError):
     """The reader could not give a valid answer. The enquiry then goes to a person; it is never guessed."""
 
 
+class ProviderTrouble(ExtractorError):
+    """No answer because of the connection or the provider, not because of the message. Worth trying again later."""
+
+
 class Extractor(Protocol):
     name: str
 

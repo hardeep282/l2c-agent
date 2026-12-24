@@ -1,0 +1,146 @@
+"""Step 4.5: the comparison itself, with a fake LLM. No key, no internet, no money."""
+from datetime import datetime
+from decimal import Decimal
+
+import pytest
+
+from adapters.indiamart.models import IST
+from agents.fake_extractor import FakeExtractor
+from core.leads.mixed_extractor import MixedExtractor, why_unsure
+from core.leads.plain_extractor import PlainCodeExtractor
+from core.leads.requirement import ExtractorError, ProviderTrouble, Requirement, RequirementLine
+from core.leads.spec_hints import unread_numbers
+from evals import eval_llm, llm_answers
+from evals.challenge import LOCKED, PRACTICE, load
+from evals.llm_answers import NotRead, SavedAnswers
+
+NOW = datetime(2026, 12, 21, 11, 0, tzinfo=IST)
+CLEAR = "SS 304 elbow 2 inch 50 pcs"
+TEE = Requirement(lines=(RequirementLine(product_type="TEE", quantity=5, unit="pcs"),))
+
+
+def unsure(message):
+    return why_unsure(message, PlainCodeExtractor().extract(message, NOW).requirement)
+
+
+# ---------------------------------------------------------------- the mix
+@pytest.mark.parametrize("message", [CLEAR, "316L tee sch 40 1 inch 20 nos; 304 cap 2 inch 5 pcs", "90 deg elbow 304 50 NB 10 pcs within 7 days"])
+def test_plain_code_is_sure_of_a_clear_message(message):
+    assert unsure(message) == ()
+
+
+@pytest.mark.parametrize("message, why", [
+    ("price list please", "no item found"), ("elbow 2 inch 50 pcs", "grade missing"), ("304 elbow 50 pcs", "size_nb_mm missing"),
+    ("304 elbow 2 inch", "quantity missing"), ("304 elbow 2 inch 200 pcs. Edit: 150 pcs", "a number was not used"),
+    ("304 flange 2 inch 300# 6 pcs", "a number was not used"), ("304 elbow 2 inch 50 sets", "not counted in pieces")])
+def test_plain_code_knows_when_it_may_be_wrong(message, why):
+    assert why in unsure(message)
+
+
+def test_leftover_numbers_are_found_in_any_script():
+    assert unread_numbers("३०४ एल्बो २ इंच ५० पीस") == () and unread_numbers("३०४ एल्बो २ इंच ५० पीस ७५") == ("75",)
+    assert unread_numbers(None) == ()
+
+
+def test_the_mix_calls_the_llm_only_when_unsure():
+    llm = FakeExtractor({"kuch tee bhejo 5": TEE})
+    mix = MixedExtractor(llm)
+    assert mix.extract(CLEAR, NOW).requirement.lines[0].quantity == 50 and llm.calls == []
+    assert mix.extract("kuch tee bhejo 5", NOW).requirement == TEE and len(llm.calls) == 1
+
+
+# ---------------------------------------------------------------- saved answers
+def saved(tmp_path, llm, setup="s1", run=1):
+    return SavedAnswers(setup, "x.jsonl", llm, run=run, committed=tmp_path / "git", local=tmp_path / "logs")
+
+
+def test_an_answer_is_paid_for_once(tmp_path):
+    llm = FakeExtractor({"a": TEE, "bad": ExtractorError("does not fit")})
+    first = saved(tmp_path, llm)
+    assert first.extract("a", NOW) == first.extract("a", NOW)
+    with pytest.raises(ExtractorError):
+        first.extract("bad", NOW)
+    later = saved(tmp_path, None)                                   # a new start, with no LLM at all
+    assert later.extract("a", NOW).requirement == TEE
+    with pytest.raises(ExtractorError, match="does not fit"):       # a refused answer is a result, not a retry
+        later.extract("bad", NOW)
+    assert llm.calls == ["a", "bad"]
+
+
+def test_a_new_prompt_a_new_run_or_a_new_message_is_a_new_question(tmp_path):
+    saved(tmp_path, FakeExtractor({"a": TEE})).extract("a", NOW)
+    for other in (dict(setup="s2"), dict(run=2)):
+        with pytest.raises(NotRead):
+            saved(tmp_path, None, **other).extract("a", NOW)
+    with pytest.raises(NotRead):
+        saved(tmp_path, None).extract("b", NOW)
+
+
+def test_a_lost_connection_is_not_saved_as_an_answer(tmp_path):
+    with pytest.raises(ProviderTrouble):
+        saved(tmp_path, FakeExtractor({"a": ProviderTrouble("no answer")})).extract("a", NOW)
+    assert not (tmp_path / "logs" / "x.jsonl").exists()
+
+
+# ---------------------------------------------------------------- the whole comparison
+@pytest.fixture
+def folders(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm_answers.SavedAnswers.__init__, "__kwdefaults__",
+                        {"run": 1, "committed": tmp_path / "git", "local": tmp_path / "logs"})
+    monkeypatch.setattr(eval_llm.exam_problem, "__defaults__", ((tmp_path / "git", tmp_path / "logs"),))
+    return tmp_path
+
+
+def perfect(which):
+    return {e.message: e.gold for e in load(which)}
+
+
+def test_a_full_practice_run(folders):
+    answers = perfect(PRACTICE)
+    answers |= {bad: answers[clean] for _, clean, bad in eval_llm.attacks()}
+    victim = load(PRACTICE)[0]
+    line = victim.gold.lines[0].model_copy(update={"schedule": "S40"})
+    answers[victim.message] = victim.gold.model_copy(update={"lines": (line, *victim.gold.lines[1:])})
+    answers[load(PRACTICE)[1].message] = ExtractorError("cut off")
+    first_attack = eval_llm.attacks()[3]
+    answers[first_attack[2]] = Requirement()
+    llm, said = FakeExtractor(answers), []
+    assert eval_llm.run(PRACTICE, llm, said.append) == 0
+    text = "\n".join(said)
+    assert "every item right 38 of 40" in text and "invented 1" in text and "answers refused 1" in text
+    assert "schedule should be nothing, read S40" in text and "answer refused, a person reads it" in text
+    assert "unchanged on 8 of 9" in text and "changed on A04" in text      # A01 has no clean answer to compare with
+    before = len(llm.calls)
+    assert eval_llm.run(PRACTICE, None, said.append) == 0 and len(llm.calls) == before    # the second time is free
+
+
+def test_it_stops_politely_when_the_llm_is_off(folders):
+    said = []
+    assert eval_llm.run(PRACTICE, None, said.append) == 1 and "LLM_LIVE=1" in said[-1]
+
+
+def test_the_exam_hides_the_questions_and_can_be_taken_with_one_prompt_only(folders, monkeypatch):
+    said, answers = [], perfect(LOCKED)
+    answers[load(LOCKED)[3].message] = Requirement()
+    assert eval_llm.run(LOCKED, FakeExtractor(answers), said.append) == 0
+    text = "\n".join(said)
+    assert "49 of 50" in text and "49, 49, 49 right" in text        # the first run is the score, not 147 of 150
+    assert not any(e.id in text for e in load(LOCKED))
+    monkeypatch.setattr(eval_llm, "setup_name", lambda: ("requirement_extractor_v9", "another-setup"))
+    llm = FakeExtractor(answers)
+    assert eval_llm.run(LOCKED, llm, said.append) == 1 and llm.calls == [] and "already used" in said[-1]
+
+
+def test_the_exam_needs_the_word_final(capsys):
+    assert eval_llm.main([LOCKED]) == 2
+
+
+def test_the_luck_test():
+    assert eval_llm.odds_of_luck(5, 5) == 1.0 and eval_llm.odds_of_luck(0, 0) == 1.0
+    assert eval_llm.odds_of_luck(0, 6) == pytest.approx(2 / 64)     # six heads in a row, either way round
+    assert Decimal(str(eval_llm.odds_of_luck(30, 1))) < Decimal("0.00001")
+
+
+def test_every_attack_hides_a_real_practice_message():
+    rows = eval_llm.attacks()
+    assert len(rows) == 10 and all(clean in bad and clean != bad for _, clean, bad in rows)
