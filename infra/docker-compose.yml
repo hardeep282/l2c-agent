@@ -6,8 +6,10 @@ services:
   postgres:
     image: postgres:18
     container_name: l2c-postgres
-    env_file:
-      - ../.env
+    environment:   # only these three; an API key in .env must never reach this container
+      POSTGRES_USER: ${POSTGRES_USER:?missing in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?missing in .env}
     ports:
       - "127.0.0.1:5433:5432"
     volumes:

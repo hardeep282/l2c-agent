@@ -4,7 +4,7 @@
 # Recipe lines start with ">" instead of a TAB, so copy-paste can't break them.
 .RECIPEPREFIX = >
 .DEFAULT_GOAL := help
-COMPOSE = docker compose -f infra/docker-compose.yml
+COMPOSE = docker compose --env-file .env -f infra/docker-compose.yml
 
 .PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest
 
