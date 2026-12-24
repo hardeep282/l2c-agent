@@ -27,7 +27,7 @@ SS 304/316 pipe fittings.
 | Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 21.8%, P2 15.9%, P3 9.1%; rough value is 0.90 of the quote sent (median) |
 | Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
 
-271 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+275 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
 for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
