@@ -28,7 +28,7 @@ SS 304/316 pipe fittings.
 | Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
 | Requirement baseline (Phase 4, in progress) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 messages Claude wrote to be hard for it |
 
-347 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+348 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
 for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 

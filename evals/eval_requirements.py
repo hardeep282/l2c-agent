@@ -14,6 +14,7 @@ from core.leads.requirement import Extractor
 from evals import gold_set
 from evals.challenge import LOCKED, PRACTICE, Example, load
 from evals.leads_data import DATA
+from evals.report_file import save
 from evals.requirement_grading import HEADER, INVENTED, ITEM, MISSED, RIGHT, WRONG, Total, grade, likely_range
 
 REPORT = Path("docs/reports/phase4_baseline.md")
@@ -102,7 +103,7 @@ def main() -> int:
         print(f"{'':<20} details right {share(t.pile(RIGHT), t.stated())}, missed {t.pile(MISSED)}, wrong {t.pile(WRONG)}, "
               f"invented {share(t.pile(INVENTED), t.not_stated())}")
     print(f"locked messages      {len(load(LOCKED))} written, not opened")
-    REPORT.write_text(report(g, problems, p, practice, len(load(LOCKED))), encoding="utf-8", newline="\n")
+    save(REPORT, report(g, problems, p, practice, len(load(LOCKED))))
     print(f"Report: {REPORT}")
     return 0
 

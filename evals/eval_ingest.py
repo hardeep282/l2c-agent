@@ -16,6 +16,7 @@ from core.leads.pipeline import PIPELINE_VERSION, decide
 from core.leads.score import P1, P2, P3
 from evals import eval_dedupe, eval_flags, eval_match_gate, eval_normalise, eval_score, eval_spec_hints
 from evals.leads_data import enquiries
+from evals.report_file import save
 
 REPORT = Path("docs/reports/phase3_ingestion.md")
 
@@ -108,8 +109,7 @@ def report(r: dict, rows) -> str:
 def main() -> int:
     r = run()
     rows = checks(r)
-    REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(report(r, rows), encoding="utf-8", newline="\n")
+    save(REPORT, report(r, rows))
     for step, check, result, _, ok in rows:
         print(f"{'pass' if ok else 'FAIL'}  {step:<5}{check:<66}{result}")
     good = all(ok for *_, ok in rows)
