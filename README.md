@@ -149,5 +149,5 @@ Full list: [docs/DECISIONS.md](docs/DECISIONS.md).
 ---
 
 Built by Hardeep Bamrah as a portfolio project, with Claude as a coding assistant. Steps up to
-3.7 were built and run step by step on Hardeep's laptop. Steps 3.8 to 3.12 were written and
+3.7 were built and run step by step on Hardeep's laptop. Steps 3.8 to 3.12 and Phase 4 are written and
 tested by Claude at Hardeep's direction (Python 3.12, Postgres 18, Linux).
