@@ -8,8 +8,9 @@ SS 304/316 pipe fittings.
 
 > **Status (December 2026): Phases 0 to 3 are built.** An IndiaMART lead now goes from the
 > raw feed to a scored, prioritised work queue in Postgres. **Phase 4 is in progress**: the first LLM
-> agent, which reads requirements out of enquiries, read 39 of 40 hard practice messages
-> fully right against 9 for plain code; its one-time exam on 50 locked messages is still to come (see [Next: a slimmer MVP](#next-a-slimmer-mvp)).
+> agent, which reads requirements out of enquiries, passed its one-time exam: 48 of 50 held-out messages
+> fully right against 28 for plain code. Claude wrote those messages, not real buyers
+> ([result and limits](docs/reports/phase4_exam.md)).
 
 ## What works today
 
@@ -27,9 +28,9 @@ SS 304/316 pipe fittings.
 | Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 22.0%, P2 16.8%, P3 13.5%; small orders from new buyers wait in P3; rough value is 0.90 of the quote sent (median) |
 | Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
 | Requirement baseline (Phase 4, in progress) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 messages Claude wrote to be hard for it |
-| Requirement extractor, the LLM agent (Phase 4, in progress) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Practice messages, prompt v3, three readings: 39, 38 and 39 of 40 fully right, no invented detail, about 0.47 US dollars per 1,000 messages. Practice, not the exam; Claude wrote both the messages and the prompt |
+| Requirement extractor, the LLM agent (Phase 4, in progress) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Exam, taken once: 48 of 50 held-out messages fully right (likely range 87% to 99%), plain code 28; 1 message with an invented detail; about 0.47 US dollars per 1,000 messages. Claude wrote both the messages and the prompt. Known mistake: it often calls a socket weld coupling "not our product"; a plain-code check for that is built and being tested |
 
-395 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+415 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
 for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
@@ -73,12 +74,13 @@ order, invoice and payment. The two could work together rather than compete.
 One end-to-end path with a single LLM agent:
 
 IndiaMART lead → normalise and dedupe (built) → interest gate and lead score (built) →
-**requirement extraction (the only LLM agent, next)** → pricing engine and guardrail (built) →
+**requirement extraction (the only LLM agent, in progress)** → pricing engine and guardrail (built) →
 director approval → quote draft.
 
-The agent has a baseline to beat. A plain-code reader already handles the synthetic enquiries, so
-the LLM will be judged on 50 held-out messages its prompt was never tuned on. Claude wrote them,
-not real buyers, which limits what a win can prove (ADR-031). Baseline and label
+The agent had a baseline to beat. A plain-code reader already handles the synthetic enquiries, so
+the LLM was judged on 50 held-out messages its prompt was never tuned on, and won 48 to 28. Claude wrote
+them, not real buyers, which limits what the win proves (ADR-031). Exam:
+[docs/reports/phase4_exam.md](docs/reports/phase4_exam.md). Baseline and label
 errors: [docs/reports/phase4_baseline.md](docs/reports/phase4_baseline.md).
 
 Left out of the MVP: voice, account research, the LangGraph supervisor, and invoicing and
@@ -122,6 +124,8 @@ make read-message                    # read one message; free while the LLM is o
 make eval-llm                        # compare plain code, LLM and mix; needs a key, about 3 cents
 make eval-llm-weak                   # old prompt against new on 14 weak-spot messages, about 2 cents
 make choose-prompt                   # the last two prompts, 64 messages three times each, about 16 cents
+make eval-llm-gold                   # 100 easy synthetic messages, about 5 cents
+make eval-llm-coupling               # one product the LLM often gets wrong, 38 messages, about 2 cents
 ```
 
 ## Repository layout

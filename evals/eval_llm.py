@@ -3,6 +3,7 @@
 Usage:  python -m evals.eval_llm practice           40 practice messages and 10 attacks
         python -m evals.eval_llm weak               14 more practice messages on the rules the last prompt broke
         python -m evals.eval_llm gold               100 random messages of the repaired gold set
+        python -m evals.eval_llm coupling           every synthetic message that asks for a socket weld coupling
         python -m evals.eval_llm locked --final     the exam: 50 locked messages, 3 times, ONE prompt only
 
 Only messages without a saved answer are sent to the LLM; they cost money and need LLM_LIVE=1.
@@ -21,6 +22,7 @@ from dotenv import load_dotenv
 
 from adapters.llm import budget, claude
 from agents.requirement_extractor import PROMPT, RequirementExtractor, answer_schema, load_prompt
+from core.leads.catalogue_check import check, sold_names
 from core.leads.mixed_extractor import why_unsure
 from core.leads.plain_extractor import PlainCodeExtractor
 from core.leads.requirement import Extraction, ExtractorError, ProviderTrouble, Requirement
@@ -38,7 +40,9 @@ GOLD_SAMPLE, GOLD_SEED = 100, 42
 EXAM_RUNS = 3
 # When the LLM beats free code on the locked messages. Agreed with Hardeep on 25 Dec 2026, before the exam (ADR-035).
 LUCK_LIMIT, MAX_INVENTING = 0.05, 2
-SETS = (PRACTICE, WEAK, "gold", LOCKED)
+COUPLING = "coupling"        # every gold message that asks for a socket weld coupling, which v3 often calls "not ours" (ADR-038)
+SETS = (PRACTICE, WEAK, "gold", COUPLING, LOCKED)
+ITEMS_ONLY = ("gold", COUPLING)      # this answer key has no usable labels for city, date, urgency, papers or budget
 
 
 def setup_name(prompt: Path = PROMPT) -> tuple[str, str]:
@@ -56,6 +60,8 @@ def earlier_prompt() -> Path:
 def examples(which: str) -> list[Example]:
     if which == "gold":
         return random.Random(GOLD_SEED).sample(gold_set.load()[0], GOLD_SAMPLE)
+    if which == COUPLING:
+        return [e for e in gold_set.load()[0] if sold_names(e.message)["CPL"]]
     return load(which)
 
 
@@ -93,8 +99,10 @@ def odds_of_luck(only_a: int, only_b: int) -> float:
 class Scores:
     """The three readers on the same messages. The mix reuses the LLM's saved answers, so it costs nothing extra."""
 
-    def __init__(self):
-        self.totals = {"plain code": Total(), "LLM": Total(), "mix": Total()}
+    def __init__(self, check_too: bool = False, items_only: bool = False):
+        """check_too adds the catalogue check behind the LLM and the mix. items_only: this set has no labels for the rest."""
+        self.totals = {name: Total() for name in ("plain code", "LLM", "mix") + (("LLM + check", "mix + check") if check_too else ())}
+        self.items_only = items_only
         self.llm_only = self.code_only = self.sent_by_mix = self.to_person = 0
         self.usage, self.wrong = [], []
 
@@ -103,8 +111,13 @@ class Scores:
         unsure = bool(why_unsure(e.message, plain.requirement))
         read = {"plain code": plain.requirement, "LLM": llm.requirement if llm else Requirement()}
         read["mix"] = read["LLM"] if unsure else read["plain code"]
+        if self.items_only:
+            read = {name: Requirement(lines=r.lines) for name, r in read.items()}
         ok = {}
-        for name, r in read.items():
+        for name in self.totals:
+            r = read[name.removesuffix(" + check")]
+            if name.endswith(" + check"):
+                r = check(e.message, r, plain.requirement)
             g = grade(e.gold, r, e.received_at)
             self.totals[name].add(e.id, g)
             ok[name] = g.all_right
@@ -125,7 +138,8 @@ class Scores:
             out.append(f"{name:<11} every item right {share(t.all_right, t.n)}, likely range {low:.0%} to {high:.0%}; "
                        f"missed {t.pile(MISSED)}, wrong {t.pile(WRONG)}, invented {t.pile(INVENTED)}")
         head = self.totals["LLM"]
-        out.append(f"{'':<11} city, date, certificates and so on (LLM): {share(head.pile(RIGHT, HEADER), head.stated(HEADER))} right, "
+        out.append(f"{'':<11} city, date, certificates and so on: not graded, this set has no labels for them" if self.items_only else
+                   f"{'':<11} city, date, certificates and so on (LLM): {share(head.pile(RIGHT, HEADER), head.stated(HEADER))} right, "
                    f"invented {head.pile(INVENTED, HEADER)}")
         out.append(f"only LLM right {self.llm_only}, only code right {self.code_only}, "
                    f"chance this is luck {odds_of_luck(self.llm_only, self.code_only):.1%}")
@@ -200,7 +214,7 @@ def run(which: str, live, say=print, before=None) -> int:
         for n in range(1, (EXAM_RUNS if which == LOCKED else 1) + 1):
             llm = SavedAnswers(setup, file_name(which, version, setup), live, run=n)
             marks.append([])
-            results.append(Scores())
+            results.append(Scores(check_too=which != LOCKED, items_only=which in ITEMS_ONLY))
             for e in todo:
                 got = answer(llm, e.message, e.received_at)
                 marks[-1].append("." if results[-1].add(e, plain.extract(e.message, e.received_at), got) else "x")
@@ -252,9 +266,9 @@ def main(args: list[str]) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     which = args[0] if args else PRACTICE
     if which not in SETS or (which == LOCKED and "--final" not in args):
-        print("Use: practice, weak, gold, or locked --final. The locked messages can be used with one prompt only.")
+        print("Use: practice, weak, gold, coupling, or locked --final. The locked messages can be used with one prompt only.")
         return 2
-    if which == "gold" and not DATA.exists():
+    if which in ITEMS_ONLY and not DATA.exists():
         print("The synthetic dataset is missing. Generate it first (see README).")
         return 1
     load_dotenv()

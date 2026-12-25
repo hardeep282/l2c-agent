@@ -170,6 +170,43 @@ def test_an_attack_stopped_before_the_llm_is_not_counted_as_held(folders):
     assert "unchanged on 9 of 10" in "\n".join(said) and "sent to a person instead: A06; changed: 0" in "\n".join(said)
 
 
+SAYS = "SS 316 socket weld coupling 1 inch 20 pcs. Delivery at Mumbai. Urgent."
+
+
+def reading(product, **rest):
+    return Requirement(lines=(RequirementLine(product_type=product, grade="316", size_nb_mm=25, quantity=20, unit="pcs"),), **rest)
+
+
+G1 = eval_llm.Example("G1", "Claude", "gold", "en", (), SAYS, reading("CPL"), NOW)
+
+
+def test_a_set_without_labels_for_the_city_never_calls_a_right_city_an_invention():
+    """The first gold report did exactly that: 127 right readings were listed as invented (ADR-038)."""
+    plain, llm = PlainCodeExtractor().extract(SAYS, NOW), FakeExtractor({SAYS: reading("CPL", delivery_city="Mumbai", urgent=True)})
+    before, after = eval_llm.Scores(), eval_llm.Scores(items_only=True)
+    for s in (before, after):
+        assert s.add(G1, plain, llm.extract(SAYS, NOW))
+    assert before.totals["LLM"].inventing == 1 and before.wrong
+    assert after.totals["LLM"].inventing == 0 and not after.wrong and "not graded" in "\n".join(after.lines("gold"))
+
+
+def test_the_check_is_scored_beside_the_llm_not_instead_of_it():
+    s = eval_llm.Scores(check_too=True, items_only=True)
+    assert not s.add(G1, PlainCodeExtractor().extract(SAYS, NOW), FakeExtractor({SAYS: reading("OTHER")}).extract(SAYS, NOW))
+    assert (s.totals["LLM"].all_right, s.totals["LLM + check"].all_right) == (0, 1) and s.wrong[0][0] == "G1"
+
+
+@pytest.mark.skipif(not eval_llm.DATA.exists(), reason="needs the synthetic dataset")
+def test_the_coupling_set_is_every_gold_message_that_names_one(folders):
+    todo, said = eval_llm.examples(eval_llm.COUPLING), []
+    assert len(todo) == 38 and all("coupling" in e.message.lower() for e in todo)
+    wrong = {e.message: Requirement(lines=tuple(x.model_copy(update={"product_type": "OTHER"}) if x.product_type == "CPL" else x
+                                                for x in e.gold.lines)) for e in todo}
+    assert eval_llm.run(eval_llm.COUPLING, FakeExtractor(wrong), said.append) == 0
+    text = "\n".join(said)
+    assert "LLM         every item right 0 of 38" in text and "LLM + check every item right 38 of 38" in text
+
+
 def test_the_two_prompts_have_different_fingerprints():
     assert eval_llm.setup_name(eval_llm.earlier_prompt())[0] == "requirement_extractor_v2"
     assert eval_llm.setup_name() != eval_llm.setup_name(eval_llm.earlier_prompt())
