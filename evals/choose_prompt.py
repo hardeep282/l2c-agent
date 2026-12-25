@@ -1,4 +1,4 @@
-"""make choose-prompt: the prompt in use against the newest one, every practice message read three times (step 4.5, ADR-036).
+"""make choose-prompt: the last two prompts, every practice message read three times by each (step 4.5, ADR-036).
 
 One reading cannot tell a real mistake from bad luck, because the model may answer differently a second time.
 A mistake made three times out of three is real; one made once may not be.
@@ -14,7 +14,7 @@ from adapters.llm import budget, claude
 from agents.requirement_extractor import PROMPT, RequirementExtractor
 from core.leads.requirement import ProviderTrouble, Requirement
 from evals.challenge import EXTRA, PRACTICE, WEAK, Example, load
-from evals.eval_llm import answer, file_name, mistakes, setup_name
+from evals.eval_llm import answer, earlier_prompt, file_name, mistakes, setup_name
 from evals.llm_answers import NotRead, SavedAnswers
 from evals.requirement_grading import HEADER, INVENTED, ITEM, MISSED, WRONG, Total, grade
 
@@ -26,10 +26,10 @@ RULES = {"carry_trap": "detail not to be copied", "carry_said": "detail said for
          "number_words": "number words"}
 
 
-def newest() -> Path | None:
-    """The newest prompt file, if it is newer than the one in use."""
+def pair() -> tuple[Path, Path]:
+    """(old, new): the prompt in use against a newer candidate. Without a candidate, the last comparison again, from saved answers."""
     files = sorted(PROMPT.parent.glob("requirement_extractor_v*.md"), key=lambda f: int(f.stem.rsplit("_v", 1)[1]))
-    return files[-1] if files[-1] != PROMPT else None
+    return (PROMPT, files[-1]) if files[-1] != PROMPT else (earlier_prompt(), PROMPT)
 
 
 class Readings:
@@ -90,16 +90,13 @@ def choice(old: Readings, new: Readings) -> tuple[bool, list[str]]:
         f"CHOICE: {new.version if ahead and safe else old.version}. The prompt is now frozen for the exam."]
 
 
-def compare(live_old, live_new, say=print, new_prompt: Path | None = None) -> int:
-    new_prompt = new_prompt or newest()
-    if new_prompt is None:
-        say("There is no newer prompt to compare with.")
-        return 1
+def compare(live_old, live_new, say=print) -> int:
+    old_prompt, new_prompt = pair()
     todo = {half: load(half) for half in (PRACTICE, WEAK, EXTRA)}
     n = sum(map(len, todo.values()))
     say(f"Reading {n} practice messages {READINGS} times with each of two prompts. A dot is right, an x is not.")
     try:
-        old, new = read(PROMPT, live_old, todo, say), read(new_prompt, live_new, todo, say)
+        old, new = read(old_prompt, live_old, todo, say), read(new_prompt, live_new, todo, say)
     except NotRead:
         print()
         say("Not every message has been read yet, and the LLM is switched off. Set LLM_LIVE=1 in .env and run this again.")
@@ -128,9 +125,12 @@ def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     load_dotenv()
-    client, ledger, new = claude.from_env(), budget.from_env(), newest()
-    live = [RequirementExtractor(client, ledger, prompt=p) if client.enabled and p else None for p in (PROMPT, new)]
-    code = compare(*live, new_prompt=new)
+    client, ledger = claude.from_env(), budget.from_env()
+    try:
+        code = compare(*(RequirementExtractor(client, ledger, prompt=p) if client.enabled else None for p in pair()))
+    except KeyboardInterrupt:
+        print("\nStopped by you. Finished answers are saved; run the same command again to go on.")
+        code = 1
     print(f"Spent so far: {ledger.spent:.4f} of the {ledger.cap} US dollar cap")
     return code
 

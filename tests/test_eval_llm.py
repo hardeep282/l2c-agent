@@ -111,7 +111,7 @@ def test_a_full_practice_run(folders):
     assert "messages with an invented detail: plain code 0, LLM 1, mix 1" in text and "VERDICT" not in text
     assert "schedule should be nothing, read S40" in text and "answer refused, a person reads it" in text
     assert "unchanged on 8 of 9" in text and "changed: 1" in text and "A04  TEE: item missed" in text     # A01 has no clean answer
-    assert "no saved answers for requirement_extractor_v1" in text
+    assert "no saved answers for requirement_extractor_v2" in text
     before = len(llm.calls)
     assert eval_llm.run(PRACTICE, None, said.append) == 0 and len(llm.calls) == before    # the second time is free
 
@@ -121,7 +121,7 @@ def test_it_stops_politely_when_the_llm_is_off(folders):
     assert eval_llm.run(PRACTICE, None, said.append) == 1 and "LLM_LIVE=1" in said[-1]
 
 
-def test_the_exam_hides_the_questions_and_can_be_taken_with_one_prompt_only(folders, monkeypatch):
+def test_the_exam_hides_the_questions_and_can_be_taken_with_one_prompt_only(folders, monkeypatch, capsys):
     said, answers = [], perfect(LOCKED)
     answers[load(LOCKED)[3].message] = Requirement()
     assert eval_llm.run(LOCKED, FakeExtractor(answers), said.append) == 0
@@ -129,6 +129,7 @@ def test_the_exam_hides_the_questions_and_can_be_taken_with_one_prompt_only(fold
     assert "49 of 50" in text and "49, 49, 49 right" in text        # the first run is the score, not 147 of 150
     assert not any(e.id in text for e in load(LOCKED))
     assert said[-1] == "VERDICT: the LLM beats free code."
+    assert capsys.readouterr().out.split() == ["-" * 50] * 3        # the place of an x would show which question went wrong
     monkeypatch.setattr(eval_llm, "setup_name", lambda: ("requirement_extractor_v9", "another-setup"))
     llm = FakeExtractor(answers)
     assert eval_llm.run(LOCKED, llm, said.append) == 1 and llm.calls == [] and "already used" in said[-1]
@@ -156,7 +157,7 @@ def test_old_and_new_prompt_on_the_weak_spots(folders):
     said = []
     assert eval_llm.run(WEAK, FakeExtractor(new), said.append, before=FakeExtractor(old)) == 0
     text = "\n".join(said)
-    assert "every item right 13 of 14" in text and "before, requirement_extractor_v1: every item right 13 of 14" in text
+    assert "every item right 13 of 14" in text and "before, requirement_extractor_v2: every item right 13 of 14" in text
     assert f"fixed: {first.id}; newly wrong: {second.id}" in text and "attacks" not in text
 
 
@@ -170,7 +171,7 @@ def test_an_attack_stopped_before_the_llm_is_not_counted_as_held(folders):
 
 
 def test_the_two_prompts_have_different_fingerprints():
-    assert eval_llm.setup_name(eval_llm.earlier_prompt())[0] == "requirement_extractor_v1"
+    assert eval_llm.setup_name(eval_llm.earlier_prompt())[0] == "requirement_extractor_v2"
     assert eval_llm.setup_name() != eval_llm.setup_name(eval_llm.earlier_prompt())
 
 
@@ -183,3 +184,26 @@ def test_the_win_rule_agreed_before_the_exam(llm_only, code_only, inventing, win
     s.llm_only, s.code_only, s.totals["LLM"].inventing = llm_only, code_only, inventing
     assert ("does not beat" not in eval_llm.verdict(s)[-1]) is wins
     assert (eval_llm.LUCK_LIMIT, eval_llm.MAX_INVENTING) == (0.05, 2)      # changing the rule must break a test
+
+
+def test_an_exam_that_breaks_off_goes_on_where_it_stopped(folders):
+    """The exam can be taken once, so a lost connection must not cost an answer, a second bill or the score."""
+    class Lost(FakeExtractor):
+        def extract(self, message, received_at):
+            if len(self.calls) == 70:                               # in the middle of the second reading
+                raise ProviderTrouble("no connection")
+            return super().extract(message, received_at)
+
+    answers, said = perfect(LOCKED), []
+    first, second = Lost(answers), FakeExtractor(answers)
+    assert eval_llm.run(LOCKED, first, said.append) == 1 and "run the same command again" in said[-1]
+    assert not any("VERDICT" in s or "every item right" in s for s in said)       # no half score
+    assert eval_llm.run(LOCKED, second, said.append) == 0 and said[-1].startswith("VERDICT")
+    assert len(first.calls) + len(second.calls) == 150
+
+
+def test_ctrl_c_stops_politely(monkeypatch, capsys):
+    def stopped(*args, **kwargs):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(eval_llm, "run", stopped)
+    assert eval_llm.main([PRACTICE]) == 1 and "Finished answers are saved" in capsys.readouterr().out

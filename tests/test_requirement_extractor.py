@@ -2,6 +2,7 @@
 
 The real Anthropic library is used, but its network layer is replaced by a function in this file.
 """
+import hashlib
 import json
 import re
 from datetime import datetime
@@ -81,7 +82,7 @@ def test_a_good_answer_becomes_a_checked_requirement_with_its_cost(tmp_path):
     assert got.requirement == Requirement(lines=(RequirementLine(product_type="TEE", grade="304", size_nb_mm=50, quantity=30, unit="pcs"),))
     # 2,000 in x 0.10 + 200 out x 0.50, per million = 0.0002 + 0.0001
     assert got.usage.cost_usd == s.ledger.spent == Decimal("0.0003")
-    assert got.usage.prompt_version == "requirement_extractor_v2"
+    assert got.usage.prompt_version == "requirement_extractor_v3"
 
 
 def test_the_request_is_what_the_docs_ask_for(tmp_path):
@@ -210,3 +211,9 @@ def test_no_prompt_shares_a_phrase_with_a_test_message(file):
     for e in _all(FILE):
         assert not prompt & phrases(e.message), e.id
     assert sum(e.half == LOCKED for e in _all(FILE)) == 50
+
+
+def test_the_prompt_is_frozen_for_the_exam():
+    """ADR-037. If this fails, the prompt was changed after it was chosen, and the exam score no longer belongs to it."""
+    version, text = load_prompt()
+    assert version == "requirement_extractor_v3" and hashlib.sha256(text.encode("utf-8")).hexdigest()[:16] == "d1283098023c7d13"

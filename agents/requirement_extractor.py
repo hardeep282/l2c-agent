@@ -22,7 +22,7 @@ from adapters.llm.client import FINISHED, LLMClient, LLMError
 from core.leads import requirement as shape
 from core.leads.requirement import Extraction, ExtractorError, ProviderTrouble, Requirement, Usage
 
-PROMPT = Path(__file__).parent.parent / "prompts" / "requirement_extractor_v2.md"
+PROMPT = Path(__file__).parent.parent / "prompts" / "requirement_extractor_v3.md"
 MAX_TOKENS = 1500          # about 15 items; a longer answer is cut off and then refused, never half used
 MAX_CHARS = 4000           # an enquiry is a few lines; anything longer goes to a person
 OVERHEAD_TOKENS = 2000     # the provider adds its own instructions for the answer shape

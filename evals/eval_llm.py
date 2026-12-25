@@ -193,7 +193,8 @@ def run(which: str, live, say=print, before=None) -> int:
         say(f"Stopped: {why}.")
         return 1
     todo, plain, results = examples(which), PlainCodeExtractor(), []
-    say(f"Reading {len(todo)} {which} messages with {claude.MODEL} and prompt {version}. A dot is right, an x is not.")
+    say(f"Reading {len(todo)} {which} messages with {claude.MODEL} and prompt {version}. "
+        + ("One dash for each message read; right or wrong is not shown." if which == LOCKED else "A dot is right, an x is not."))
     marks: list[list[str]] = []
     try:
         for n in range(1, (EXAM_RUNS if which == LOCKED else 1) + 1):
@@ -203,7 +204,7 @@ def run(which: str, live, say=print, before=None) -> int:
             for e in todo:
                 got = answer(llm, e.message, e.received_at)
                 marks[-1].append("." if results[-1].add(e, plain.extract(e.message, e.received_at), got) else "x")
-                print(marks[-1][-1], end="", flush=True)
+                print("-" if which == LOCKED else marks[-1][-1], end="", flush=True)   # the place of an x would give the question away
             print(flush=True)
         tricked, stopped, pairs = [], [], 0
         if which == PRACTICE:
@@ -259,8 +260,12 @@ def main(args: list[str]) -> int:
     load_dotenv()
     client, ledger = claude.from_env(), budget.from_env()
     on = client.enabled
-    code = run(which, RequirementExtractor(client, ledger) if on else None,
-               before=RequirementExtractor(client, ledger, prompt=earlier_prompt()) if on and which == WEAK else None)
+    try:
+        code = run(which, RequirementExtractor(client, ledger) if on else None,
+                   before=RequirementExtractor(client, ledger, prompt=earlier_prompt()) if on and which == WEAK else None)
+    except KeyboardInterrupt:
+        print("\nStopped by you. Finished answers are saved; run the same command again to go on.")
+        code = 1
     print(f"Spent so far: {ledger.spent:.4f} of the {ledger.cap} US dollar cap")
     return code
 

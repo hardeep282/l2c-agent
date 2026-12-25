@@ -11,7 +11,6 @@ from evals.choose_prompt import Readings, choice, compare
 
 ALL = load(PRACTICE) + load(WEAK) + load(EXTRA)
 WRONG_GOODS = Requirement(lines=(RequirementLine(product_type="CAP", grade="316", size_nb_mm=300, quantity=1, unit="kg"),))
-NEW = PROMPT.with_name("requirement_extractor_v3.md")
 
 
 @pytest.fixture(autouse=True)
@@ -42,7 +41,7 @@ def always(name, answer=None):
 
 def compared(old, new):
     said = []
-    assert compare(old, new, said.append, new_prompt=NEW) == 0
+    assert compare(old, new, said.append) == 0
     return "\n".join(said)
 
 
@@ -89,9 +88,9 @@ def test_a_refused_answer_counts_as_missed_not_as_dangerous():
 
 def test_it_stops_politely_when_the_llm_is_off_or_the_cap_is_reached():
     said = []
-    assert compare(None, None, said.append, new_prompt=NEW) == 1 and "LLM is switched off" in said[-1]
+    assert compare(None, None, said.append) == 1 and "LLM is switched off" in said[-1]
     full = Moody({text_of("C03"): {1: OverBudget("the cap is reached")}})
-    assert compare(full, Moody(), said.append, new_prompt=NEW) == 1 and "Finished answers are saved" in said[-1]
+    assert compare(full, Moody(), said.append) == 1 and "Finished answers are saved" in said[-1]
 
 
 def test_the_locked_messages_are_never_read_here():
@@ -99,3 +98,8 @@ def test_the_locked_messages_are_never_read_here():
     text = compared(old, new)
     locked = {e.message for e in load(LOCKED)}
     assert not locked & (set(old.calls) | set(new.calls)) and not any(e.id in text for e in load(LOCKED))
+
+
+def test_without_a_candidate_the_last_comparison_can_be_repeated(monkeypatch):
+    monkeypatch.setattr(choose_prompt, "PROMPT", PROMPT)
+    assert [p.stem for p in choose_prompt.pair()] == ["requirement_extractor_v2", "requirement_extractor_v3"]
