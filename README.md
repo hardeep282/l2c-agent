@@ -27,9 +27,9 @@ SS 304/316 pipe fittings.
 | Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 22.0%, P2 16.8%, P3 13.5%; small orders from new buyers wait in P3; rough value is 0.90 of the quote sent (median) |
 | Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
 | Requirement baseline (Phase 4, in progress) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 messages Claude wrote to be hard for it |
-| Requirement extractor, the LLM agent (Phase 4, in progress) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Practice messages, prompt v1, one run: 37 of 40 fully right (likely range 80% to 97%), 1 invented detail, 0.43 US dollars per 1,000 messages. Practice, not the exam; Claude wrote both the messages and the prompt |
+| Requirement extractor, the LLM agent (Phase 4, in progress) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Practice messages, prompt v2, one run: 37 of 40 fully right (likely range 80% to 97%), no invented detail, 0.45 US dollars per 1,000 messages. Practice, not the exam; Claude wrote both the messages and the prompt |
 
-381 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+391 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
 for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
@@ -121,6 +121,7 @@ make eval-extract                    # grade how well buyer messages are read (n
 make read-message                    # read one message; free while the LLM is off
 make eval-llm                        # compare plain code, LLM and mix; needs a key, about 3 cents
 make eval-llm-weak                   # old prompt against new on 14 weak-spot messages, about 2 cents
+make choose-prompt                   # the last two prompts, 64 messages three times each, about 16 cents
 ```
 
 ## Repository layout

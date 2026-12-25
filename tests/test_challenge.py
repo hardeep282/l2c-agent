@@ -1,7 +1,7 @@
 """Step 4.1: the labelled messages are valid, private and split the way docs/LABELLING.md says."""
 import re
 
-from evals.challenge import FILE, LOCKED, PRACTICE, WEAK, _all, load
+from evals.challenge import EXTRA, FILE, LOCKED, PRACTICE, WEAK, _all, load
 
 ALL = list(_all(FILE))
 
@@ -9,11 +9,11 @@ ALL = list(_all(FILE))
 def test_every_label_fits_the_schema_and_ids_are_unique():
     assert len(ALL) >= 40
     assert len({e.id for e in ALL}) == len({e.message for e in ALL}) == len(ALL)
-    assert {e.half for e in ALL} <= {PRACTICE, WEAK, LOCKED}
+    assert {e.half for e in ALL} <= {PRACTICE, WEAK, EXTRA, LOCKED}
 
 
 def test_both_halves_are_complete_and_say_who_wrote_them():
-    assert (len(load(PRACTICE)), len(load(WEAK)), len(load(LOCKED))) == (40, 14, 50)
+    assert [len(load(x)) for x in (PRACTICE, WEAK, EXTRA, LOCKED)] == [40, 14, 10, 50]
     assert {e.author for e in ALL} <= {"claude", "hardeep"}      # never left blank, never guessed (ADR-031)
 
 

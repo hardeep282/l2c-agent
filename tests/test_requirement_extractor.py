@@ -15,7 +15,7 @@ from adapters.indiamart.models import IST
 from adapters.llm import budget, claude
 from adapters.llm.budget import Ledger, OverBudget
 from adapters.llm.client import LLMDisabled
-from agents.requirement_extractor import (MAX_CHARS, TRIES, RequirementExtractor, answer_schema, load_prompt, read_answer,
+from agents.requirement_extractor import (MAX_CHARS, PROMPT, TRIES, RequirementExtractor, answer_schema, load_prompt, read_answer,
                                           safe_text, wrap)
 from core.leads.requirement import ExtractorError, Requirement, RequirementLine
 from evals.challenge import FILE, LOCKED, _all
@@ -201,11 +201,12 @@ def test_empty_and_very_long_messages_cost_nothing(tmp_path):
 
 
 # ---------------------------------------------------------------- the exam stays out of the lesson
-def test_the_prompt_shares_no_phrase_with_a_test_message():
+@pytest.mark.parametrize("file", sorted(PROMPT.parent.glob("requirement_extractor_v*.md")), ids=lambda f: f.stem)
+def test_no_prompt_shares_a_phrase_with_a_test_message(file):
     def phrases(text):
         w = re.findall(r"[\w/.]+", text.lower())
         return {tuple(w[i:i + 4]) for i in range(len(w) - 3)}
-    prompt = phrases(load_prompt()[1])
+    prompt = phrases(load_prompt(file)[1])
     for e in _all(FILE):
         assert not prompt & phrases(e.message), e.id
     assert sum(e.half == LOCKED for e in _all(FILE)) == 50
