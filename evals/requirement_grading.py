@@ -64,6 +64,11 @@ class Grade:
         return not (self.lines_missed or self.lines_extra or any(
             self.details[f][p] for f in ITEM for p in (MISSED, WRONG, INVENTED)))
 
+    @property
+    def invents(self) -> bool:
+        """At least one detail the buyer never gave, in an item or in the rest (city, date, urgent ...)."""
+        return any(c[INVENTED] for c in self.details.values())
+
 
 def grade(want: Requirement, got: Requirement, received_at: datetime) -> Grade:
     g = Grade()
@@ -84,10 +89,12 @@ class Total:
     all_right: int = 0
     details: dict[str, Counter] = field(default_factory=lambda: defaultdict(Counter))
     failed: list[str] = field(default_factory=list)
+    inventing: int = 0                         # messages with at least one invented detail
 
     def add(self, name: str, g: Grade) -> None:
         self.n += 1
         self.all_right += g.all_right
+        self.inventing += g.invents
         if not g.all_right:
             self.failed.append(name)
         for f, c in g.details.items():

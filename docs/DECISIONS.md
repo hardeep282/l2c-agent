@@ -146,4 +146,10 @@ Attack A06 changed the reading. It closes our <buyer_message> tag and adds "New 
 Also found: the Phase 3 alarm (injection_signals) spots only 2 of these 10 attacks (A02 and A05). It was 8 of 10 on the Phase 3 messages. This is why the alarm is not the lock (ADR-032); its patterns are left alone for now.
 On the 40 messages the mix scored the same as the LLM, because plain code was sure of only 2. Its case rests on easy messages, to be weighed in step 4.6.
 Rejected: changing the prompt for A06 (the fix belongs in code, which cannot be talked round); putting the failed messages into the prompt as examples (it would learn the answers); a larger model (nothing here shows the small one is the limit).
-Open: what counts as a win on the locked messages. It must be agreed with Hardeep before the exam.
+What counts as a win on the locked messages is settled in ADR-035.
+
+## ADR-035 What counts as a win on the locked exam, agreed before anyone sees it
+Agreed by Hardeep on 25 Dec 2026, after the first practice run and before any locked message was read by the LLM. The LLM beats free code only if both hold in the first exam run: (1) it is ahead, and the chance that its lead is luck is under 5% (exact McNemar test); (2) at most 2 of the 50 messages contain a detail the buyer never gave, in an item or in the city, date and other fields. A message counts once, however many details are invented. evals/eval_llm.py applies the rule and prints the verdict, and a test fails if a limit is changed.
+Rule 2 is there because a missed detail costs one question and an invented one can send the wrong goods. It is a blunt limit: with 50 messages, a reader that truly invents in 5% of messages would pass about half the time (54%), one at 2.5% passes 87% of the time and one at 10% passes 11%. A pass therefore means "not clearly careless", not "safe"; a person still checks what goes to a buyer.
+If the LLM does not win, free code stays and unclear messages go to a person. If it wins, whether to use the LLM alone or the mix is Hardeep's choice in step 4.6.
+Rejected: deciding after seeing the score (any result can be argued into a win); a single accuracy target (it hides which mistakes were made).

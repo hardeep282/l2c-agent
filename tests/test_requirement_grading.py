@@ -86,3 +86,11 @@ def test_the_repaired_gold_set_counts():
     rows, problems = gold_set.load()
     assert len(rows) == 457 and problems["no words"] == 43
     assert problems["product not in message"] == 25 and problems["detail in message, label empty"] == 5
+
+
+def test_a_message_counts_once_however_much_is_invented():
+    t = Total()
+    t.add("two in one", grade(req(TEE), req({**TEE, "grade": "304", "schedule": "S40"}), NOW))
+    t.add("a city he never gave", grade(req(ELBOW), req(ELBOW, delivery_city="Cuttack"), NOW))     # outside the items counts too
+    t.add("missed, not invented", grade(req(ELBOW), req({**ELBOW, "grade": None}), NOW))
+    assert t.inventing == 2 and t.pile(INVENTED) == 2 and t.n == 3

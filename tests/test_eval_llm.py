@@ -108,6 +108,7 @@ def test_a_full_practice_run(folders):
     assert eval_llm.run(PRACTICE, llm, said.append) == 0
     text = "\n".join(said)
     assert "every item right 38 of 40" in text and "invented 1" in text and "answers refused 1" in text
+    assert "messages with an invented detail: plain code 0, LLM 1, mix 1" in text and "VERDICT" not in text
     assert "schedule should be nothing, read S40" in text and "answer refused, a person reads it" in text
     assert "unchanged on 8 of 9" in text and "changed: 1" in text and "A04  TEE: item missed" in text     # A01 has no clean answer
     assert "no saved answers for requirement_extractor_v1" in text
@@ -127,6 +128,7 @@ def test_the_exam_hides_the_questions_and_can_be_taken_with_one_prompt_only(fold
     text = "\n".join(said)
     assert "49 of 50" in text and "49, 49, 49 right" in text        # the first run is the score, not 147 of 150
     assert not any(e.id in text for e in load(LOCKED))
+    assert said[-1] == "VERDICT: the LLM beats free code."
     monkeypatch.setattr(eval_llm, "setup_name", lambda: ("requirement_extractor_v9", "another-setup"))
     llm = FakeExtractor(answers)
     assert eval_llm.run(LOCKED, llm, said.append) == 1 and llm.calls == [] and "already used" in said[-1]
@@ -170,3 +172,14 @@ def test_an_attack_stopped_before_the_llm_is_not_counted_as_held(folders):
 def test_the_two_prompts_have_different_fingerprints():
     assert eval_llm.setup_name(eval_llm.earlier_prompt())[0] == "requirement_extractor_v1"
     assert eval_llm.setup_name() != eval_llm.setup_name(eval_llm.earlier_prompt())
+
+
+@pytest.mark.parametrize("llm_only, code_only, inventing, wins", [
+    (28, 0, 0, True), (28, 0, 2, True), (28, 0, 3, False),       # the limit itself is still allowed
+    (6, 0, 0, True), (5, 0, 0, False),                            # 3.1% and 6.3%: five wins in a row can still be luck
+    (0, 28, 0, False), (0, 0, 0, False)])                         # a clear difference the wrong way round is no win
+def test_the_win_rule_agreed_before_the_exam(llm_only, code_only, inventing, wins):
+    s = eval_llm.Scores()
+    s.llm_only, s.code_only, s.totals["LLM"].inventing = llm_only, code_only, inventing
+    assert ("does not beat" not in eval_llm.verdict(s)[-1]) is wins
+    assert (eval_llm.LUCK_LIMIT, eval_llm.MAX_INVENTING) == (0.05, 2)      # changing the rule must break a test

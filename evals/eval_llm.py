@@ -36,6 +36,8 @@ GOLD_SAMPLE, GOLD_SEED = 100, 42
 # The model has no setting that makes it repeat itself exactly, so the exam is taken three times. The FIRST run is the
 # score. The others only show how steady it is: 3 x 50 readings are not 150 independent messages.
 EXAM_RUNS = 3
+# When the LLM beats free code on the locked messages. Agreed with Hardeep on 25 Dec 2026, before the exam (ADR-035).
+LUCK_LIMIT, MAX_INVENTING = 0.05, 2
 SETS = (PRACTICE, WEAK, "gold", LOCKED)
 
 
@@ -127,12 +129,23 @@ class Scores:
                    f"invented {head.pile(INVENTED, HEADER)}")
         out.append(f"only LLM right {self.llm_only}, only code right {self.code_only}, "
                    f"chance this is luck {odds_of_luck(self.llm_only, self.code_only):.1%}")
+        out.append("messages with an invented detail: " + ", ".join(f"{name} {t.inventing}" for name, t in self.totals.items()))
         out.append(f"mix asked the LLM for {share(self.sent_by_mix, head.n)}; answers refused {self.to_person}")
         if self.usage:
             cost, secs = sum(u.cost_usd for u in self.usage) / len(self.usage), sorted(u.seconds for u in self.usage)
             out.append(f"LLM cost per 1,000 messages {cost * 1000:.2f} US dollars; seconds per message: "
                        f"middle {statistics.median(secs):.1f}, slowest {secs[-1]:.1f}")
         return out
+
+
+def verdict(s: Scores) -> list[str]:
+    """The win rule of ADR-035, applied by code so that nobody can bend it after seeing the score."""
+    luck, inventing = odds_of_luck(s.llm_only, s.code_only), s.totals["LLM"].inventing
+    ahead, honest = s.llm_only > s.code_only and luck < LUCK_LIMIT, inventing <= MAX_INVENTING
+    return ["== win rule, agreed before the exam (ADR-035)",
+            f"1. LLM ahead, and chance of luck under {LUCK_LIMIT:.0%}: {luck:.1%}, {'yes' if ahead else 'NO'}",
+            f"2. LLM invents a detail in at most {MAX_INVENTING} messages: {inventing}, {'yes' if honest else 'NO'}",
+            "VERDICT: the LLM beats free code." if ahead and honest else "VERDICT: the LLM does not beat free code."]
 
 
 def exam_problem(version: str, setup: str, folders: Sequence[Path] = (llm_answers.COMMITTED, llm_answers.LOCAL)) -> str | None:
@@ -224,7 +237,7 @@ def run(which: str, live, say=print, before=None) -> int:
             f"; sent to a person instead: {', '.join(stopped) or 'none'}; changed: {len(tricked)}")
         for name, what in tricked:
             say(f"{name}  " + " | ".join(what))
-    for line in history:
+    for line in history + (verdict(scores) if which == LOCKED else []):
         say(line)
     if which != LOCKED:              # the exam shows marks, never which question went wrong
         say("-- what the LLM got wrong")

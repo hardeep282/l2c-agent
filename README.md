@@ -29,7 +29,7 @@ SS 304/316 pipe fittings.
 | Requirement baseline (Phase 4, in progress) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 messages Claude wrote to be hard for it |
 | Requirement extractor, the LLM agent (Phase 4, in progress) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Practice messages, prompt v1, one run: 37 of 40 fully right (likely range 80% to 97%), 1 invented detail, 0.43 US dollars per 1,000 messages. Practice, not the exam; Claude wrote both the messages and the prompt |
 
-373 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+381 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
 for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
