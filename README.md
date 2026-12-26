@@ -6,11 +6,23 @@ sales director's band, the deal is negotiated, a human approves, and it ends in 
 and payment. Everything runs on a fully synthetic company, "Demo Industries", which sells
 SS 304/316 pipe fittings.
 
-> **Status (December 2026): Phases 0 to 3 are built.** An IndiaMART lead now goes from the
-> raw feed to a scored, prioritised work queue in Postgres. **Phase 4 is in progress**: the first LLM
-> agent, which reads requirements out of enquiries, passed its one-time exam: 48 of 50 held-out messages
-> fully right against 28 for plain code. Claude wrote those messages, not real buyers
-> ([result and limits](docs/reports/phase4_exam.md)).
+> **Status (December 2026): the MVP is built.** One lead goes from the raw IndiaMART feed to an approved quote
+> draft: cleaned, scored, read by the one LLM agent, priced by plain code, approved by a person. Nothing is ever
+> sent to a buyer. The LLM agent passed its one-time exam: 48 of 50 held-out messages fully right against 28 for
+> plain code. Claude wrote those messages, not real buyers ([result and limits](docs/reports/phase4_exam.md)).
+> Phases 0 to 5 are confirmed on Hardeep's laptop (26 December 2026).
+
+```mermaid
+flowchart LR
+    A[IndiaMART lead] --> B[Clean, dedupe, score]
+    B --> C{{LLM agent reads the message}}
+    C --> D[Plain code checks the answer]
+    D -->|something missing| E[One draft question]
+    D -->|unclear| F([A person])
+    D -->|ready| G[Price card and price check]
+    G --> H([Sales Manager or Director decides])
+    H -->|yes| I[Quote draft]
+```
 
 ## What works today
 
@@ -31,8 +43,11 @@ SS 304/316 pipe fittings.
 | Requirement extractor, the LLM agent (Phase 4) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Exam, taken once: 48 of 50 held-out messages fully right (likely range 87% to 99%), plain code 28; 1 message with an invented detail; about 0.47 US dollars per 1,000 messages. Claude wrote both the messages and the prompt. Known mistake: it called a socket weld coupling "not our product" in 12 of 38 synthetic messages; a plain-code catalogue check behind it repaired all 12 |
 | One question (Phase 4) | Plain code decides what comes next: ready to price, ask **one** question, or give it to a person. The question is a draft in English, Hinglish or Hindi. It is never sent, and it never contains a word of the buyer's text | Drafts for all 64 practice messages in [docs/reports/phase4_questions.md](docs/reports/phase4_questions.md); 2,189 of 5,083 synthetic leads would need a question |
 | Reading leads (Phase 4) | `make read-leads` lets the LLM read the best leads in the queue, saves every answer at once with its cost, and adds hints for whoever approves the price. Same model, prompt and form: never read twice | Rehearsed on the full synthetic database with a stand-in for the LLM: 20 leads read, a second run makes no call and changes nothing |
+| Quote drafts (Phase 5) | Price of every item from the costs and the Director's policy of the day the lead arrived; every assumption (schedule, delivery state, credit, stock) is written on the card | All 2,894 synthetic leads that are ready get a price. Old first quotes: 3,999 of 4,024 lines the same to the paisa, 25 off by one paisa ([report](docs/reports/phase5_quotes.md)) |
+| Approval (Phase 5) | One card for the person the rule names. Yes, no or another price, always with who and why. A new price is a new version and needs a new yes. The database refuses to change or delete a record | Tests for every refusal; 400 random offers per run: none below a floor passes without the Director |
+| Quote page (Phase 5) | Items, GST, total, 7 days validity, assumptions, the word DRAFT. It has no field for a cost, floor or target | GST split equal on 1,012 of 1,012 synthetic invoices |
 
-478 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+581 automated tests. Coverage is 100% for the pricing and quote code (enforced by `make test`) and
 for the lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
@@ -47,14 +62,17 @@ for the lead-processing code (`core/leads/`). Every Phase 3 number, next to what
   never depend on those patterns.
 - **The real IndiaMART adapter has never run against the live API** (that needs a seller
   account). Contacting real buyers is disabled until there is legal sign-off.
-- **The one LLM agent is not graded yet.** It is off by default and has read a single message; `rag/` and `ml/` are
-  empty placeholders.
+- **No real buyer's message has been read yet.** The LLM agent was graded on messages written by Claude, with a prompt
+  also written by Claude. It is off by default. `rag/` and `ml/` are empty placeholders.
+- **Prices are right by our own tables, not by the market.** The tables and the old quotes come from the same generator.
+- **There is no login.** The approval command checks what a role may do, not who is typing (ADR-047).
+- **GST needs a CA** before any real use, and stock, lead time and credit are not checked: the card says so.
 - **The dataset is not in this repository.** Regenerate it with the script (see below).
 
 ## Agents propose, plain code decides
 
-Everything built so far is deterministic, tested Python. In the planned design, LLM agents
-do the language work (read requirements, research accounts, draft replies, negotiate),
+One LLM agent reads the messages. Everything else built so far is deterministic, tested Python, and a person approves
+every quote. In the full plan, more LLM agents do the language work (read requirements, research accounts, draft replies, negotiate),
 while plain code keeps control of what is allowed: the price guardrail, the approval rules,
 and a human sign-off before anything is committed.
 
@@ -71,14 +89,13 @@ This project sits on the seller's side of that line. It knows the seller's own c
 price band and approval rules, and it is designed to carry a deal past the quote into
 order, invoice and payment. The two could work together rather than compete.
 
-## The slimmer MVP, and what is next
+## The slimmer MVP
 
 One end-to-end path with a single LLM agent:
 
 IndiaMART lead → normalise and dedupe (built) → interest gate and lead score (built) →
 **requirement extraction, the only LLM agent (built)** → one draft question if something is missing (built) →
-pricing engine and guardrail (built) → director approval → quote draft. The last two, and the wiring to the pricing
-engine, come next.
+price card and guardrail (built) → a person approves (built) → quote draft (built).
 
 The agent had a baseline to beat. A plain-code reader already handles the synthetic enquiries, so
 the LLM was judged on 50 held-out messages its prompt was never tuned on, and won 48 to 28. Claude wrote
@@ -94,9 +111,9 @@ payments. Those stay in the full plan below.
 | Phase | Plan |
 |---|---|
 | 4 | Buyer reorder and credit models (the LLM agent of this phase is built) |
-| 5 | Account research, product search (RAG), pitch drafting with cited sources |
+| 5 | Account research, product search (RAG), pitch drafting with cited sources (our own Phase 5 was the rest of the MVP) |
 | 6 | LangGraph state machine with a supervisor over the agents |
-| 7 | Chat negotiation with a critic, and a human approval console |
+| 7 | Chat negotiation with a critic, and a web page with a login for approvals |
 | 8 | Voice pipeline, fake telephony first |
 | 9 | Quote, order, GST invoice, dunning, cash matching |
 | 10-11 | Cost optimiser, dashboards, security review, deployment |
@@ -132,6 +149,13 @@ make eval-llm-gold                   # 100 easy synthetic messages, about 5 cent
 make eval-llm-coupling               # one product the LLM often gets wrong, 38 messages, about 2 cents
 make draft-questions                 # the question L2C would ask for each practice message, free, never sent
 make read-leads                      # the LLM reads the 20 best leads once and saves the next step, about 1 cent
+make quotes                          # a quote draft for every ready lead
+make approvals                       # what waits for whom
+python -m apps.quotes show QD-00001  # the approval card
+python -m apps.quotes approve QD-00001/1 --as U-MGR-01 --why "Price is fine"
+python -m apps.quotes document QD-00001   # the quote page, written to out/quotes
+make whole-path                      # one lead from the buyer's words to the quote page
+make eval-quotes                     # check prices against old quotes and invoices, write the report
 ```
 
 ## Repository layout
@@ -140,18 +164,19 @@ make read-leads                      # the LLM reads the 20 best leads once and 
 |---|---|
 | `core/pricing/` | Pricing engine, guardrail, approval rules |
 | `core/leads/` | Normalise, dedupe, flags, spec reader, account match, interest gate, order value, score, pipeline; the requirement form, readers, catalogue check, next step and hints |
+| `core/quotes/` | Price of a request with its assumptions, offer and approver, draft, approval card, quote page |
 | `core/clock.py` | A clock that tests can control |
 | `adapters/indiamart/` | Lead model, pull rules, fake API, replay runner, real adapter (off) |
-| `adapters/db/` | Saves leads, decisions, LLM readings and next steps in Postgres |
+| `adapters/db/` | Saves leads, decisions, LLM readings, next steps, quote drafts and decisions in Postgres |
 | `agents/` | The one LLM agent (requirement extractor) and its fake |
 | `prompts/` | Versioned prompts |
 | `adapters/llm/` | LLM provider (off), prices and the spending cap |
-| `apps/` | The `make ingest`, `make read-message` and `make read-leads` commands |
+| `apps/` | The commands: ingest, read messages, quotes and approvals, the whole path |
 | `evals/` | Scripts that grade results against the dataset's answer keys |
 | `tests/` | Unit and property tests |
 | `infra/` | Docker Compose and Alembic migrations |
 | `data/` | Dataset generator and loader (the dataset itself is not committed) |
-| `docs/` | `DECISIONS.md` (design decisions), `ASSUMPTIONS.md` (assumptions and open questions), `DEBUGGING.md` (watch the code run in VS Code) |
+| `docs/` | `DECISIONS.md` (design decisions), `ASSUMPTIONS.md` (assumptions and open questions), `DEBUGGING.md` (watch the code run in VS Code), `DEMO.md` (a five-minute demo) |
 
 ## Key decisions
 
@@ -162,11 +187,13 @@ make read-leads                      # the LLM reads the 20 best leads once and 
 - Dedupe puts precision first: a wrong link could hide a real order (ADR-017).
 - Injection detection is an alarm; the defence is that no message can reach prices or approvals (ADR-019).
 - The LLM must beat a plain-code baseline to earn its cost (ADR-020).
+- A line below its floor always goes to the Director, even in a good deal (ADR-045).
+- Quote records are only added, and a yes is for exactly one version (ADR-046).
 
 Full list: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ---
 
 Built by Hardeep Bamrah as a portfolio project, with Claude as a coding assistant. Steps up to
-3.7 were built and run step by step on Hardeep's laptop. Steps 3.8 to 3.12 and Phase 4 are written and
+3.7 were built and run step by step on Hardeep's laptop. Steps 3.8 to 3.12, Phase 4 and Phase 5 are written and
 tested by Claude at Hardeep's direction (Python 3.12, Postgres 18, Linux).

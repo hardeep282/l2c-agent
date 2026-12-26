@@ -40,6 +40,8 @@ Status: OPEN = to be confirmed by the owner before real use.
 | Q-05 | Telephony and WhatsApp providers for shadow mode, or stay on fakes? | Phase 8 |
 | Q-06 | AWS account for deployment? | Phase 11 |
 | Q-07 | Legal sign-off (TRAI, DPDP) - required before ANY real outbound contact | Go-live |
+| Q-08 | Should a refusal below the floor say how close the buyer is to the rule for loyal customers (3 orders or Rs 10 lakh in 12 months)? | Real use; the Director decides |
+| Q-09 | Should a discount down to the target (up to 11.4% on QD-00002) be possible without anything in return? | Real use; the Director decides |
 
 ## Assumptions added in Phase 3
 
@@ -66,6 +68,18 @@ Status: OPEN = to be confirmed by the owner before real use.
 | A-35 | One reading costs about 0.00043 US dollars (0.43 per 1,000 messages) and takes about 1.4 seconds | First real call, 25 Dec 2026: 3,469 tokens in, 219 out, 0.000456 US dollars, 13.7 s. The estimate before it was a third too low (2,400 tokens in). Then the practice run, 50 calls: 0.43 per 1,000 messages, middle 1.4 s, slowest 21.0 s | CONFIRMED on the laptop with prompt v1; prompts v2 and v3 cost 0.45 to 0.48 per 1,000 messages at about the same speed. The whole of steps 4.4 and 4.5 cost 0.33 US dollars up to the exam |
 | A-36 | One reading per message is enough on the practice messages. The model can answer differently a second time, so one message going from wrong to right, or back, proves little | ADR-034, ADR-036 | CHECKED on the laptop: the same mark all three times on 62 to 63 of 64 messages, so one reading is nearly enough; the exam is still read three times |
 | A-37 | A socket weld coupling and a half coupling are different products. Only "socket weld (full) coupling", "threaded union" and "threaded" or "hex nipple" are taken as our own names by the catalogue check | reference/products.csv, ADR-039 | OPEN - buyers may use other words; the check then leaves the item to a person |
-| A-38 | A missing schedule (SCH 10 or SCH 40) is not worth a question. The quote will say which one was assumed; SCH 40 is the default, as in the rough order value (step 3.10) | ADR-041; 1,433 of the 5,083 synthetic leads have an item without one, and in 857 it is the only thing missing | OPEN - somebody from the steel trade should confirm |
+| A-38 | A missing schedule (SCH 10 or SCH 40) is not worth a question. The quote will say which one was assumed; SCH 40 is the default, as in the rough order value (step 3.10) | ADR-041; 1,433 of the 5,083 synthetic leads have an item without one, and in 857 it is the only thing missing. On a quote the clicked page is used first; SCH 40 is then assumed for 215 of 2,894 leads, and both card and quote say so (step 5.1) | OPEN - somebody from the steel trade should confirm |
 | A-39 | A reducer has two sizes, but our synthetic catalogue holds only the large one. The second size is read when stated and not asked for when missing | reference/products.csv, ADR-041 | OPEN - with a real catalogue it must be asked |
 | A-40 | A quantity above 5,000 pieces on one line deserves a second look | The largest of 8,034 synthetic quote lines is 4,560 pieces; ADR-042 | OPEN - set it from real orders |
+
+## Assumptions added in Phase 5
+
+| ID | Assumption | Source | Status |
+|---|---|---|---|
+| A-41 | 30 days credit and 1% risk (credit grade B) for every buyer, because there is no credit check. Full advance costs no interest and no risk | ADR-043; prompt Section 9 | AGREED by Hardeep, 26 Dec 2026, until there is credit grading |
+| A-42 | Without a delivery city the goods go to the buyer's own state. That decides freight and the kind of GST, and the quote says so | ADR-048 | OPEN - ask the buyer in real use |
+| A-43 | Certificates (MTC, TPI, IBR) are named on the quote but not priced: we have no cost for them. IBR and third-party inspection usually cost extra | ADR-048 | OPEN - needs a price from the steel trade |
+| A-44 | GST is worked out for each rate on the whole taxable value and rounded to the paisa. Section 170 of the CGST Act rounds tax payable to the rupee; on the synthetic invoices the paisa is kept, and so do we | ADR-048 | OPEN - verify with CA |
+| A-45 | HSN 7307 at 18% GST | reference_hsn_gst_rates; public rate lists of 2026 say the same | OPEN - verify with CA |
+| A-46 | "Below the minimum order" is measured on the offer without GST, not on the target price: 1,886 of 2,894 synthetic leads instead of 1,970 | ADR-043 | ACCEPTED - about two in three either way |
+| A-47 | A half advance is a condition on the quote, but the price card still counts full credit cost and risk, so our margin is shown a little too low, never too high | core/quotes/draft.py | ACCEPTED for the MVP |
