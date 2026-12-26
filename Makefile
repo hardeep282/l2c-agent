@@ -6,7 +6,7 @@
 .DEFAULT_GOAL := help
 COMPOSE = docker compose --env-file .env -f infra/docker-compose.yml
 
-.PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest eval-extract read-message eval-llm eval-llm-weak choose-prompt eval-llm-gold eval-llm-coupling draft-questions read-leads
+.PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest eval-extract read-message eval-llm eval-llm-weak choose-prompt eval-llm-gold eval-llm-coupling draft-questions read-leads quotes approvals whole-path eval-quotes
 
 help:
 > @echo make demo    - start Postgres, create tables, load and verify all 51 CSVs
@@ -16,7 +16,7 @@ help:
 > @echo make ingest  - pull the leads, decide on each one, save the work queue
 > @echo make psql    - open a SQL prompt inside the database
 > @echo make down    - stop Postgres, data is kept
-> @echo make test    - run tests, pricing code must stay at 100 percent coverage
+> @echo make test    - run tests, pricing and quote code must stay at 100 percent coverage
 > @echo make reconcile - re-price the historical quote lines
 > @echo make eval-ingest - grade every Phase 3 step and write the report
 > @echo make eval-extract - grade how well buyer messages are read, no LLM yet
@@ -27,6 +27,10 @@ help:
 > @echo make eval-llm-coupling - the same on every synthetic message with a socket weld coupling, about 2 cents
 > @echo make read-message - follow one message through the reader to the next step and the draft question
 > @echo make read-leads - the LLM reads the 20 best leads, each only once, and the next step is saved, about 1 cent
+> @echo make quotes - a quote draft for every ready lead, each one waits for a person, nothing is sent
+> @echo make approvals - which drafts wait for whom
+> @echo make whole-path - follow one lead from the buyer words to the quote page
+> @echo make eval-quotes - check the quote prices against old quotes and invoices, and write the report
 > @echo make draft-questions - the question L2C would ask for each practice message, free, nothing is sent
 
 up:
@@ -48,7 +52,7 @@ psql:
 > docker exec -it l2c-postgres psql -U l2c -d l2c
 
 test:
-> python -m pytest --cov=core/pricing --cov-report=term-missing --cov-fail-under=100
+> python -m pytest --cov=core/pricing --cov=core/quotes --cov-report=term-missing --cov-fail-under=100
 
 reconcile: up
 > python -m evals.reconcile_pricing
@@ -85,3 +89,15 @@ draft-questions:
 
 read-leads: migrate
 > python -m apps.read_leads
+
+quotes: migrate
+> python -m apps.quotes make
+
+approvals:
+> python -m apps.quotes list
+
+whole-path:
+> python -m apps.whole_path
+
+eval-quotes:
+> python -m evals.eval_quotes
