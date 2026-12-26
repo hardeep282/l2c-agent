@@ -29,7 +29,7 @@ Phase 5 — Price, approval, quote draft (MVP form). With it the MVP is complete
 
 **Assumptions added.** A-41 to A-47. For a CA: A-44, A-45. For somebody from the steel trade: A-38, A-39, A-43.
 
-**Tests.** `python -m pytest -q`: 580 passed in Claude's workspace. Coverage 100% for `core/pricing`, `core/leads` and `core/quotes`.
+**Tests.** `python -m pytest -q`: 579 passed in Claude's workspace. Coverage 100% for `core/pricing`, `core/leads` and `core/quotes`.
 
 **Demo.** `docs/DEMO.md`, five minutes. `make whole-path` for one screen.
 

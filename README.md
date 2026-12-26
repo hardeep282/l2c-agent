@@ -47,7 +47,7 @@ flowchart LR
 | Approval (Phase 5) | One card for the person the rule names. Yes, no or another price, always with who and why. A new price is a new version and needs a new yes. The database refuses to change or delete a record | Tests for every refusal; 400 random offers per run: none below a floor passes without the Director |
 | Quote page (Phase 5) | Items, GST, total, 7 days validity, assumptions, the word DRAFT. It has no field for a cost, floor or target | GST split equal on 1,012 of 1,012 synthetic invoices |
 
-580 automated tests. Coverage is 100% for the pricing and quote code (enforced by `make test`) and
+579 automated tests. Coverage is 100% for the pricing and quote code (enforced by `make test`) and
 for the lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
