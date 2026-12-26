@@ -6,7 +6,7 @@
 .DEFAULT_GOAL := help
 COMPOSE = docker compose --env-file .env -f infra/docker-compose.yml
 
-.PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest eval-extract read-message eval-llm eval-llm-weak choose-prompt eval-llm-gold eval-llm-coupling
+.PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest eval-extract read-message eval-llm eval-llm-weak choose-prompt eval-llm-gold eval-llm-coupling draft-questions
 
 help:
 > @echo make demo    - start Postgres, create tables, load and verify all 51 CSVs
@@ -25,7 +25,8 @@ help:
 > @echo make choose-prompt - the prompt in use against the newest one, 64 messages three times each, about 16 cents and 10 minutes
 > @echo make eval-llm-gold - the same on 100 synthetic messages, about 5 cents
 > @echo make eval-llm-coupling - the same on every synthetic message with a socket weld coupling, about 2 cents
-> @echo make read-message - read one message with plain code, and with the LLM if it is switched on
+> @echo make read-message - follow one message through the reader to the next step and the draft question
+> @echo make draft-questions - the question L2C would ask for each practice message, free, nothing is sent
 
 up:
 > $(COMPOSE) up -d --wait
@@ -77,3 +78,6 @@ eval-llm-gold:
 
 eval-llm-coupling:
 > python -m evals.eval_llm coupling
+
+draft-questions:
+> python -m evals.draft_questions

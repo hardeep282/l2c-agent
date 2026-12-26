@@ -28,9 +28,10 @@ SS 304/316 pipe fittings.
 | Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 22.0%, P2 16.8%, P3 13.5%; small orders from new buyers wait in P3; rough value is 0.90 of the quote sent (median) |
 | Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
 | Requirement baseline (Phase 4, in progress) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 messages Claude wrote to be hard for it |
-| Requirement extractor, the LLM agent (Phase 4, in progress) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Exam, taken once: 48 of 50 held-out messages fully right (likely range 87% to 99%), plain code 28; 1 message with an invented detail; about 0.47 US dollars per 1,000 messages. Claude wrote both the messages and the prompt. Known mistake: it often calls a socket weld coupling "not our product"; a plain-code check for that is built and being tested |
+| Requirement extractor, the LLM agent (Phase 4, in progress) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Exam, taken once: 48 of 50 held-out messages fully right (likely range 87% to 99%), plain code 28; 1 message with an invented detail; about 0.47 US dollars per 1,000 messages. Claude wrote both the messages and the prompt. Known mistake: it called a socket weld coupling "not our product" in 12 of 38 synthetic messages; a plain-code catalogue check behind it repaired all 12 |
+| One question (Phase 4, in progress) | Plain code decides what comes next: ready to price, ask **one** question, or give it to a person. The question is a draft in English, Hinglish or Hindi. It is never sent, and it never contains a word of the buyer's text | Drafts for all 64 practice messages in [docs/reports/phase4_questions.md](docs/reports/phase4_questions.md); 2,189 of 5,083 synthetic leads would need a question |
 
-415 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+457 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
 for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
@@ -120,12 +121,13 @@ python -m adapters.indiamart.replay  # replay two years of IndiaMART leads
 make ingest                          # leads in, decisions and work queue out
 make eval-ingest                     # grade every Phase 3 step, write the report
 make eval-extract                    # grade how well buyer messages are read (no LLM yet)
-make read-message                    # read one message; free while the LLM is off
+make read-message                    # follow one message to the next step; free while the LLM is off
 make eval-llm                        # compare plain code, LLM and mix; needs a key, about 3 cents
 make eval-llm-weak                   # old prompt against new on 14 weak-spot messages, about 2 cents
 make choose-prompt                   # the last two prompts, 64 messages three times each, about 16 cents
 make eval-llm-gold                   # 100 easy synthetic messages, about 5 cents
 make eval-llm-coupling               # one product the LLM often gets wrong, 38 messages, about 2 cents
+make draft-questions                 # the question L2C would ask for each practice message, free, never sent
 ```
 
 ## Repository layout

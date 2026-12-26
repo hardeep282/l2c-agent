@@ -143,6 +143,9 @@ class Scores:
                    f"invented {head.pile(INVENTED, HEADER)}")
         out.append(f"only LLM right {self.llm_only}, only code right {self.code_only}, "
                    f"chance this is luck {odds_of_luck(self.llm_only, self.code_only):.1%}")
+        if not self.items_only:
+            out.append("messages that lost a city, date, certificate and so on: "
+                       + ", ".join(f"{name} {t.rest_lost}" for name, t in self.totals.items()))
         out.append("messages with an invented detail: " + ", ".join(f"{name} {t.inventing}" for name, t in self.totals.items()))
         out.append(f"mix asked the LLM for {share(self.sent_by_mix, head.n)}; answers refused {self.to_person}")
         if self.usage:

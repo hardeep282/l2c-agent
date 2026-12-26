@@ -90,11 +90,13 @@ class Total:
     details: dict[str, Counter] = field(default_factory=lambda: defaultdict(Counter))
     failed: list[str] = field(default_factory=list)
     inventing: int = 0                         # messages with at least one invented detail
+    rest_lost: int = 0                         # messages with something missed or wrong outside the items: city, date, papers ...
 
     def add(self, name: str, g: Grade) -> None:
         self.n += 1
         self.all_right += g.all_right
         self.inventing += g.invents
+        self.rest_lost += any(g.details[f][p] for f in HEADER for p in (MISSED, WRONG))
         if not g.all_right:
             self.failed.append(name)
         for f, c in g.details.items():

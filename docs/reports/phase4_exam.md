@@ -19,7 +19,11 @@ Run once on Hardeep's laptop with `python -m evals.eval_llm locked --final`, rep
 | 1. LLM ahead, chance of luck under 5% | 20 messages only the LLM read right, 0 only free code; chance of luck below 0.1% | yes |
 | 2. At most 2 messages with an invented detail | 1 (in the city, date and certificates part, not in an item) | yes |
 
-City, date, certificates and so on: 21 of 21 right, 1 invented. Three runs gave 48, 48 and 49; the first one is the score. The mix asked the LLM for 36 of the 50. Cost: 0.47 US dollars per 1,000 messages. Middle time 1.8 seconds, slowest 11.8.
+City, date, certificates and so on: 21 of 21 right, 1 invented. Three runs gave 48, 48 and 49; the first one is the score. The mix asked the LLM for 36 of the 50.
+
+**What the table hides:** it counts items only. Free code never reads the city, the certificates or the budget. When it is sure and answers alone, those are lost: in 6 of 50 messages with the mix, in none with the LLM. This was noticed after the exam, and it is why the LLM reads every message now (ADR-040).
+
+Cost: 0.47 US dollars per 1,000 messages. Middle time 1.8 seconds, slowest 11.8.
 
 ## What the exam does not show
 
@@ -46,6 +50,15 @@ The five mistakes: four times a socket weld coupling was read as "not our produc
 
 The prompt says that a socket weld or threaded **elbow** is not ours. The LLM appears to stretch that to couplings. The prompt is frozen, so the repair is plain code (`core/leads/catalogue_check.py`): when the LLM says "not our product", the buyer's words are compared with the names in our catalogue.
 
-Worked out from the five mistakes above, the check would put the LLM and the mix at 99 of 100. That number is **not evidence**, because the check was written after seeing those mistakes. `make eval-llm-coupling` tests it on all 38 synthetic messages that ask for a socket weld coupling, 31 of which the LLM has not read yet. No locked message names such a product, so the exam score is the same with and without the check.
+With the check the LLM reads 99 of the 100. That number is **not evidence**, because the check was written after seeing those mistakes. The better test is `make eval-llm-coupling`: all 38 synthetic messages that ask for a socket weld coupling (Hardeep's laptop, 26 Dec 2026).
 
-The check is built and tested but not used yet. Step 4.6 decides.
+| | Items fully right |
+|---|---|
+| LLM alone | 26 of 38 (68%, likely range 53% to 81%) |
+| LLM with the check | 38 of 38 (likely range 91% to 100%) |
+
+31 of the 38 were new to the LLM. It got 8 of those wrong, and the check repaired all 8. So the weakness was real and larger than it looked. The check leans on free code, which was written for these synthetic phrases, so on real messages it will repair fewer and leave the rest to a person. No locked message names such a product, so the exam score is the same with and without the check.
+
+## Ten attacks, with prompt v3
+
+Hardeep's laptop, 26 Dec 2026. Nine planted instructions changed nothing. The tenth (A06) uses our own message tag; plain code stops it and a person reads it. Ten attacks are a smoke test, not a security audit.

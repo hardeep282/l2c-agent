@@ -109,6 +109,7 @@ def test_a_full_practice_run(folders):
     text = "\n".join(said)
     assert "every item right 38 of 40" in text and "invented 1" in text and "answers refused 1" in text
     assert "messages with an invented detail: plain code 0, LLM 1, mix 1" in text and "VERDICT" not in text
+    assert "messages that lost a city, date, certificate and so on: plain code 10, LLM 0, mix 2" in text
     assert "schedule should be nothing, read S40" in text and "answer refused, a person reads it" in text
     assert "unchanged on 8 of 9" in text and "changed: 1" in text and "A04  TEE: item missed" in text     # A01 has no clean answer
     assert "no saved answers for requirement_extractor_v2" in text
