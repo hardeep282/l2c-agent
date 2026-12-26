@@ -62,14 +62,17 @@ Phase 5 — Price, approval, quote draft (MVP form). With it the MVP is complete
 | `make whole-path` | eight stages of QD-00002/2, read by claude-haiku-5-5 for 0.0005 US dollars |
 | `make eval-quotes` | RESULT: PASS |
 
+**After the review (27 Dec 2026, commit `35fd89f`), also confirmed on the laptop:** the quote page names a contact, and the card of QD-00004 shows `Also asked for: TPI, third-party inspection`. The LLM agent had read the wish correctly from "TPI required". The yes of 26 Dec 18:46 stayed valid, because only the printing changed (ADR-050).
+
 There the real LLM had read the leads. In Claude's workspace (Python 3.12, Postgres 18, Linux), where the full-size numbers above come from, free code stood in for it. Hardeep played the Sales Manager and the Director himself: the rule about roles was tested, two different people were not.
 
-**What the runs showed.** Two questions for the Director. Nothing was changed in the code, because it does what was agreed.
+**What the runs showed.** Three questions for the Director. Nothing was changed in the code, because it does what was agreed.
 
 - Q-08: the buyer of QD-00002 was refused at Rs 2,000 although he is only Rs 9,400 or one order short of the rule for loyal customers. The message does not say so.
 - Q-09: at the target price (11.4% below the opening price) the Sales Manager can agree without getting anything in return. Rs 6 a piece lower it takes two things in return and the Director. For Rs 360 less the company got the better deal, but the rule makes the worse one easier.
+- Q-10: the buyer of QD-00004 is a key account (6 orders, Rs 89,52,220 in 12 months, synthetic). The price check uses this, the card does not show it to the person who decides.
 
-**Risks and open questions.** No login (ADR-047). No stock, lead time or credit check. No real buyer's message, no real price list. GST not checked by a CA. Q-03 to Q-09 stay open. The quote pages of QD-00004 and QD-00002 are still to be read by Hardeep.
+**Risks and open questions.** No login (ADR-047). No stock, lead time or credit check. No real buyer's message, no real price list. GST not checked by a CA. Q-03 to Q-10 stay open. The quote page of QD-00002 is still to be read by Hardeep.
 
 **Next phase plan.** To be decided with Hardeep. Candidates: real or realistic messages and a new exam, a small web page with a login for approvals, or the next part of the full plan.
 

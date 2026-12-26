@@ -42,6 +42,7 @@ Status: OPEN = to be confirmed by the owner before real use.
 | Q-07 | Legal sign-off (TRAI, DPDP) - required before ANY real outbound contact | Go-live |
 | Q-08 | Should a refusal below the floor say how close the buyer is to the rule for loyal customers (3 orders or Rs 10 lakh in 12 months)? | Real use; the Director decides |
 | Q-09 | Should a discount down to the target (up to 11.4% on QD-00002) be possible without anything in return? | Real use; the Director decides |
+| Q-10 | Should the approval card show the buyer's history (key account, orders and business in 12 months)? Today only the price check uses it | Real use; the Director decides |
 
 ## Assumptions added in Phase 3
 
