@@ -1,6 +1,6 @@
 # Phase 3 evaluation: ingestion to lead score
 
-Written by `make eval-ingest` (rules `phase3-v1/icp_rules_v2`). All data is synthetic (seed 42): no real buyers.
+Written by `make eval-ingest` (rules `phase3-v1/icp_rules_v3`). All data is synthetic (seed 42): no real buyers.
 
 | Step | Check | Result | What it does not show | |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Written by `make eval-ingest` (rules `phase3-v1/icp_rules_v2`). All data is synt
 | 3.8 | Flags on 42 hand-written messages: noise, injection (recall) | 70.6%, 80.0% | Small set, first run, not tuned: the honest number | pass |
 | 3.9 | Every stated detail read correctly by plain code | 97.8% | Patterns written after seeing the phrasing (ADR-020) | pass |
 | 3.9 | Account matches that are right, with the mobile hidden | 100.0% of 6009 | Real CRMs hold typing errors; this one does not | pass |
-| 3.10 | Deals won: P1, P2, P3 | 21.8%, 15.9%, 9.1% | Wins were generated using a similar score | pass |
+| 3.10 | Deals won: P1, P2, P3 | 22.0%, 16.8%, 13.5% | Wins were generated using a similar score | pass |
 | 3.10 | Rough order value against the quote sent (median) | 0.90 | For ranking only, never quoted (ADR-024) | pass |
 | 3.11 | Leads decided and scored with reason codes | 6240 of 6240 | That a reason exists, not that a person agrees | pass |
 
@@ -26,7 +26,7 @@ Written by `make eval-ingest` (rules `phase3-v1/icp_rules_v2`). All data is synt
 | merged | 219 | 3.5% |
 | nurture | 218 | 3.5% |
 
-Worth working on (shortlist and ask_details): 5,083, of which P1 2,137, P2 2,758, P3 188.
+Worth working on (shortlist and ask_details): 5,083, of which P1 2,060, P2 1,754, P3 1,269.
 
 | Product category | To work on |
 |---|---|

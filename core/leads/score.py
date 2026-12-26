@@ -4,7 +4,7 @@ A transparent weighted sum, no AI and nothing learned: anyone can check a score 
 hand. Priority decides who is served first; the interest gate (step 3.9) decides
 whether we spend time at all. Neither can override the other.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 
 from core.leads.flags import ADJACENT, CORE, UNKNOWN, Flags
@@ -12,11 +12,13 @@ from core.leads.match import Account
 from core.leads.normalise import NormalisedEnquiry
 from core.leads.spec_hints import SpecHints
 
-RULES_VERSION = "icp_rules_v2"
+RULES_VERSION = "icp_rules_v3"
 WEIGHTS = {"niche": 25, "value": 20, "geo": 15, "buyer": 15, "spec": 10, "repeat": 10, "urgency": 5}  # = 100
 P1, P2, P3 = "P1", "P2", "P3"
 P1_FROM, P2_FROM = 70, 50
 FULL_VALUE = Decimal(100000)   # twice the Rs 50,000 minimum order (A-03) earns full marks
+MIN_ORDER = Decimal(50000)     # A-03. A new buyer known to be below it waits at the back of the queue (ADR-029)
+SMALL_NEW_BUYER = "small_new_buyer"
 UNKNOWN_VALUE = 0.3            # no quantity stated: neither rewarded nor treated as zero
 URGENT_DAYS = 15
 _NICHE = {CORE: 1.0, ADJACENT: 0.5, UNKNOWN: 0.5}
@@ -54,7 +56,7 @@ def score(e: NormalisedEnquiry, flags: Flags, hints: SpecHints, account: Account
     """Score one enquiry. `zone` is the freight zone of the buyer's state."""
     soon = hints.urgent or (hints.days_to_need is not None and hints.days_to_need <= URGENT_DAYS)
     business_email = bool(e.email) and not e.free_mail
-    return score_parts({
+    s = score_parts({
         "niche": _NICHE.get(flags.niche, 0.0) if flags.genuine else 0.0,
         "value": UNKNOWN_VALUE if value is None else round(float(min(Decimal(1), value / FULL_VALUE)), 3),
         "geo": _ZONE.get(zone, _ZONE["C"]),
@@ -63,3 +65,7 @@ def score(e: NormalisedEnquiry, flags: Flags, hints: SpecHints, account: Account
         "repeat": float(repeat),
         "urgency": float(soon),
     })
+    # Only the place in the queue changes: the points stay as they are, and nobody is rejected.
+    if not repeat and value is not None and value < MIN_ORDER:
+        return replace(s, priority=P3, reasons=s.reasons + (SMALL_NEW_BUYER,))
+    return s

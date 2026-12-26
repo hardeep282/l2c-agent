@@ -10,7 +10,7 @@ from adapters.indiamart.models import IST
 from core.leads.flags import CORE, OUT, UNKNOWN, Flags
 from core.leads.match import Account
 from core.leads.normalise import RawEnquiry, normalise
-from core.leads.score import P1, P2, P3, WEIGHTS, score, score_parts
+from core.leads.score import P1, P2, P3, SMALL_NEW_BUYER, WEIGHTS, score, score_parts
 from core.leads.spec_hints import LineHint, SpecHints
 from core.leads.value import PriceBook, fill_from_listing, order_value
 
@@ -137,3 +137,24 @@ def test_urgency_needs_a_deadline_within_15_days(days, urgent):
 @pytest.mark.parametrize("flags", [Flags(OUT, "", None, ()), Flags(CORE, "", "student", ())])
 def test_other_products_and_noise_get_no_niche_points(flags):
     assert score(enq(), flags, SpecHints(), None, False, None, "A").parts["niche"] == 0
+
+
+# ---------------------------------------------------------------- small orders from new buyers (Q-02, ADR-029)
+def _scored(value, repeat):
+    return score(enq(company="Kalinga Engineering", email="raj@kalinga.example"), CLEAN, SpecHints((TEE,), urgent=True),
+                 ACCOUNT, repeat, value, "A")
+
+
+@pytest.mark.parametrize("value, repeat, capped", [
+    (Decimal(49999), False, True),      # new and below the minimum order: back of the queue
+    (Decimal(50000), False, False),     # exactly the minimum order is fine
+    (Decimal(49999), True, False),      # a repeat buyer is never pushed back for a small order
+    (None, False, False)])              # value not known: no reason to assume it is small
+def test_only_a_small_order_from_a_new_buyer_goes_to_p3(value, repeat, capped):
+    s = _scored(value, repeat)
+    assert (s.priority == P3) == capped == (SMALL_NEW_BUYER in s.reasons)
+
+
+def test_the_cap_moves_the_place_in_the_queue_not_the_points():
+    s = _scored(Decimal(10000), False)
+    assert s.priority == P3 and s.total == score_parts(s.parts).total >= 70

@@ -7,9 +7,10 @@ and payment. Everything runs on a fully synthetic company, "Demo Industries", wh
 SS 304/316 pipe fittings.
 
 > **Status (December 2026): Phases 0 to 3 are built.** An IndiaMART lead now goes from the
-> raw feed to a scored, prioritised work queue in Postgres. **No LLM agent has been built
-> yet**: the first one, which reads requirements out of enquiries, is next (see
-> [Next: a slimmer MVP](#next-a-slimmer-mvp)).
+> raw feed to a scored, prioritised work queue in Postgres. **Phase 4 is in progress**: the first LLM
+> agent, which reads requirements out of enquiries, passed its one-time exam: 48 of 50 held-out messages
+> fully right against 28 for plain code. Claude wrote those messages, not real buyers
+> ([result and limits](docs/reports/phase4_exam.md)).
 
 ## What works today
 
@@ -24,11 +25,15 @@ SS 304/316 pipe fittings.
 | Dedupe (Phase 3) | Links a buyer's repeat enquiries: same ID, or same buyer and product within 48 hours, unless the quantities differ | 219 of 219 repeats linked, 0 wrong (phone alone would be 41% precise) |
 | Flags (Phase 3) | Marks other products, job seekers, students, sellers and prompt-injection text; labels, never deletes | Synthetic data 100%; 42 hand-written messages: 71% of noise and 80% of injections caught, no real buyer marked as noise |
 | Account match and interest gate (Phase 3) | Joins a lead to a known account only when a key fits exactly one; shortlists buyers who show interest, asks the rest one question | 6,009 of 6,009 matches right with the phone number hidden |
-| Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 21.8%, P2 15.9%, P3 9.1%; rough value is 0.90 of the quote sent (median) |
+| Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 22.0%, P2 16.8%, P3 13.5%; small orders from new buyers wait in P3; rough value is 0.90 of the quote sent (median) |
 | Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
+| Requirement baseline (Phase 4) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 messages Claude wrote to be hard for it |
+| Requirement extractor, the LLM agent (Phase 4) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Exam, taken once: 48 of 50 held-out messages fully right (likely range 87% to 99%), plain code 28; 1 message with an invented detail; about 0.47 US dollars per 1,000 messages. Claude wrote both the messages and the prompt. Known mistake: it called a socket weld coupling "not our product" in 12 of 38 synthetic messages; a plain-code catalogue check behind it repaired all 12 |
+| One question (Phase 4) | Plain code decides what comes next: ready to price, ask **one** question, or give it to a person. The question is a draft in English, Hinglish or Hindi. It is never sent, and it never contains a word of the buyer's text | Drafts for all 64 practice messages in [docs/reports/phase4_questions.md](docs/reports/phase4_questions.md); 2,189 of 5,083 synthetic leads would need a question |
+| Reading leads (Phase 4) | `make read-leads` lets the LLM read the best leads in the queue, saves every answer at once with its cost, and adds hints for whoever approves the price. Same model, prompt and form: never read twice | Rehearsed on the full synthetic database with a stand-in for the LLM: 20 leads read, a second run makes no call and changes nothing |
 
-275 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
-for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
+478 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+for the lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
 ## Honest limits
@@ -42,8 +47,8 @@ for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next
   never depend on those patterns.
 - **The real IndiaMART adapter has never run against the live API** (that needs a seller
   account). Contacting real buyers is disabled until there is legal sign-off.
-- **No LLM or agent code yet.** `agents/`, `rag/`, `ml/` and `prompts/` are empty placeholders
-  for later phases.
+- **The one LLM agent is not graded yet.** It is off by default and has read a single message; `rag/` and `ml/` are
+  empty placeholders.
 - **The dataset is not in this repository.** Regenerate it with the script (see below).
 
 ## Agents propose, plain code decides
@@ -66,16 +71,20 @@ This project sits on the seller's side of that line. It knows the seller's own c
 price band and approval rules, and it is designed to carry a deal past the quote into
 order, invoice and payment. The two could work together rather than compete.
 
-## Next: a slimmer MVP
+## The slimmer MVP, and what is next
 
 One end-to-end path with a single LLM agent:
 
 IndiaMART lead → normalise and dedupe (built) → interest gate and lead score (built) →
-**requirement extraction (the only LLM agent, next)** → pricing engine and guardrail (built) →
-director approval → quote draft.
+**requirement extraction, the only LLM agent (built)** → one draft question if something is missing (built) →
+pricing engine and guardrail (built) → director approval → quote draft. The last two, and the wiring to the pricing
+engine, come next.
 
-The agent has a baseline to beat: a plain-code reader already gets every stated detail right in
-97.8% of the synthetic enquiries, so it will be judged on a tougher, hand-written test set.
+The agent had a baseline to beat. A plain-code reader already handles the synthetic enquiries, so
+the LLM was judged on 50 held-out messages its prompt was never tuned on, and won 48 to 28. Claude wrote
+them, not real buyers, which limits what the win proves (ADR-031). Exam:
+[docs/reports/phase4_exam.md](docs/reports/phase4_exam.md). Baseline and label
+errors: [docs/reports/phase4_baseline.md](docs/reports/phase4_baseline.md).
 
 Left out of the MVP: voice, account research, the LangGraph supervisor, and invoicing and
 payments. Those stay in the full plan below.
@@ -84,7 +93,7 @@ payments. Those stay in the full plan below.
 
 | Phase | Plan |
 |---|---|
-| 4 | First LLM agent: requirement extraction; buyer reorder and credit models |
+| 4 | Buyer reorder and credit models (the LLM agent of this phase is built) |
 | 5 | Account research, product search (RAG), pitch drafting with cited sources |
 | 6 | LangGraph state machine with a supervisor over the agents |
 | 7 | Chat negotiation with a critic, and a human approval console |
@@ -113,6 +122,16 @@ make reconcile                       # re-price the historical quote lines
 python -m adapters.indiamart.replay  # replay two years of IndiaMART leads
 make ingest                          # leads in, decisions and work queue out
 make eval-ingest                     # grade every Phase 3 step, write the report
+make eval-extract                    # grade how well buyer messages are read (no LLM yet)
+make read-message                    # follow one message to the next step; free while the LLM is off
+                                     # line by line in VS Code: docs/DEBUGGING.md
+make eval-llm                        # compare plain code, LLM and mix; needs a key, about 3 cents
+make eval-llm-weak                   # old prompt against new on 14 weak-spot messages, about 2 cents
+make choose-prompt                   # the last two prompts, 64 messages three times each, about 16 cents
+make eval-llm-gold                   # 100 easy synthetic messages, about 5 cents
+make eval-llm-coupling               # one product the LLM often gets wrong, 38 messages, about 2 cents
+make draft-questions                 # the question L2C would ask for each practice message, free, never sent
+make read-leads                      # the LLM reads the 20 best leads once and saves the next step, about 1 cent
 ```
 
 ## Repository layout
@@ -120,16 +139,19 @@ make eval-ingest                     # grade every Phase 3 step, write the repor
 | Folder | Contents |
 |---|---|
 | `core/pricing/` | Pricing engine, guardrail, approval rules |
-| `core/leads/` | Normalise, dedupe, flags, spec reader, account match, interest gate, order value, score, pipeline |
+| `core/leads/` | Normalise, dedupe, flags, spec reader, account match, interest gate, order value, score, pipeline; the requirement form, readers, catalogue check, next step and hints |
 | `core/clock.py` | A clock that tests can control |
 | `adapters/indiamart/` | Lead model, pull rules, fake API, replay runner, real adapter (off) |
-| `adapters/db/` | Saves leads and decisions in Postgres |
-| `apps/ingest.py` | The `make ingest` command |
+| `adapters/db/` | Saves leads, decisions, LLM readings and next steps in Postgres |
+| `agents/` | The one LLM agent (requirement extractor) and its fake |
+| `prompts/` | Versioned prompts |
+| `adapters/llm/` | LLM provider (off), prices and the spending cap |
+| `apps/` | The `make ingest`, `make read-message` and `make read-leads` commands |
 | `evals/` | Scripts that grade results against the dataset's answer keys |
 | `tests/` | Unit and property tests |
 | `infra/` | Docker Compose and Alembic migrations |
 | `data/` | Dataset generator and loader (the dataset itself is not committed) |
-| `docs/` | `DECISIONS.md` (design decisions) and `ASSUMPTIONS.md` (assumptions and open questions) |
+| `docs/` | `DECISIONS.md` (design decisions), `ASSUMPTIONS.md` (assumptions and open questions), `DEBUGGING.md` (watch the code run in VS Code) |
 
 ## Key decisions
 
@@ -146,5 +168,5 @@ Full list: [docs/DECISIONS.md](docs/DECISIONS.md).
 ---
 
 Built by Hardeep Bamrah as a portfolio project, with Claude as a coding assistant. Steps up to
-3.7 were built and run step by step on Hardeep's laptop. Steps 3.8 to 3.12 were written and
+3.7 were built and run step by step on Hardeep's laptop. Steps 3.8 to 3.12 and Phase 4 are written and
 tested by Claude at Hardeep's direction (Python 3.12, Postgres 18, Linux).

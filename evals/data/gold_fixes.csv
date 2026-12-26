@@ -1,0 +1,31 @@
+enquiry_id,line,field,old,new,reason
+ENQ-000981,4,grade,,304L,Hindi text says 304L
+ENQ-002061,1,size_nb_mm,,80,Hindi text says 3 inch
+ENQ-001470,1,grade,,304L,Hindi text says 304L
+ENQ-004510,1,grade,,304,Odia text says 304
+ENQ-004510,1,size_nb_mm,,25,Odia text says 1 inch
+ENQ-000214,1,product_type,FLGWN,,Message names no product; the label came from the product page
+ENQ-000482,1,product_type,CPL,,Message names no product; the label came from the product page
+ENQ-000861,1,product_type,TEE,,Message names no product; the label came from the product page
+ENQ-001204,1,product_type,FLGWN,,Message names no product; the label came from the product page
+ENQ-001230,1,product_type,TEE,,Message names no product; the label came from the product page
+ENQ-001819,1,product_type,STUB,,Message names no product; the label came from the product page
+ENQ-001907,1,product_type,CPL,,Message names no product; the label came from the product page
+ENQ-002903,1,product_type,TEE,,Message names no product; the label came from the product page
+ENQ-003069,1,product_type,ELB90,,Message names no product; the label came from the product page
+ENQ-003130,1,product_type,FLGWN,,Message names no product; the label came from the product page
+ENQ-003318,1,product_type,REDE,,Message names no product; the label came from the product page
+ENQ-003521,1,product_type,FLGSO,,Message names no product; the label came from the product page
+ENQ-003584,1,product_type,CAP,,Message names no product; the label came from the product page
+ENQ-004037,1,product_type,TEE,,Message names no product; the label came from the product page
+ENQ-004110,1,product_type,FLGWN,,Message names no product; the label came from the product page
+ENQ-004346,1,product_type,NIP,,Message names no product; the label came from the product page
+ENQ-004373,1,product_type,FLGSO,,Message names no product; the label came from the product page
+ENQ-004548,1,product_type,CPL,,Message names no product; the label came from the product page
+ENQ-004609,1,product_type,REDC,,Message names no product; the label came from the product page
+ENQ-004876,1,product_type,ELB90,,Message names no product; the label came from the product page
+ENQ-005041,1,product_type,CPL,,Message names no product; the label came from the product page
+ENQ-005159,1,product_type,FLGWN,,Message names no product; the label came from the product page
+ENQ-005227,1,product_type,ELB90,,Message names no product; the label came from the product page
+ENQ-005777,1,product_type,ELB90,,Message names no product; the label came from the product page
+ENQ-005836,1,product_type,REDE,,Message names no product; the label came from the product page
