@@ -12,7 +12,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from core.leads.clarify import ASK, NEEDED, PERSON, READY, NextStep, next_step, reply_language
+from core.leads.clarify import ASK, NEEDED, PERSON, PLAIN, READY, NextStep, next_step, reply_language
 from core.leads.pipeline import decide
 from core.leads.plain_extractor import PlainCodeExtractor
 from core.leads.reader import READER, chosen_reader
@@ -29,7 +29,6 @@ from evals.report_file import save
 REPORT = Path("docs/reports/phase4_questions.md")
 HALVES = (PRACTICE, WEAK, EXTRA)
 SAMPLES, SEED = 12, 42
-NAMES = {"product_type": "product", "size_nb_mm": "size", "grade": "grade", "quantity": "quantity"}
 
 
 def from_labels() -> list[tuple]:
@@ -78,7 +77,7 @@ def leads() -> list[tuple]:
 
 def missing_in(step: NextStep) -> str:
     kinds = {f for _, f in step.asks}
-    return " + ".join(NAMES[f] for f in NEEDED if f in kinds) or "no item named"
+    return " + ".join(PLAIN[f] for f in NEEDED if f in kinds) or "no item named"
 
 
 def cell(text: str | None) -> str:

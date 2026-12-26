@@ -16,10 +16,10 @@ For each row: press `Ctrl+P`, paste the text of the column "Where", press Enter,
 |---|---|---|---|---|
 | 1 | `apps/read_message.py:37` | `free = PlainCodeExtractor()` | Plain code | `message`: the buyer's text. The free reader is next |
 | 2 | `apps/read_message.py:47` | `got = chosen_reader(` | Plain code | `free`: what the free reader understood. `unsure`: why it is not enough |
-| 3 | `agents/requirement_extractor.py:136` | `reply = self.client.complete(` | **LLM agent** | `user`: exactly what will be sent, with phone numbers hidden. `worst`: the most this call can cost |
+| 3 | `agents/requirement_extractor.py:143` | `reply = self.client.complete(` | **LLM agent** | `user`: exactly what will be sent, with phone numbers hidden. `worst`: the most this call can cost |
 | 4 | `agents/requirement_extractor.py:90` | `data = json.loads(` | Plain code | `text`: the raw answer of the LLM. It is only text until the next lines have checked it |
 | 5 | `core/leads/catalogue_check.py:31` | `named = sold_names(message)` | Plain code | `read`: does an item say `OTHER`? Then the check has work to do |
-| 6 | `core/leads/clarify.py:101` | `if why := _for_a_person(read):` | Plain code | `read` is all this part gets. The buyer's text is not here |
+| 6 | `core/leads/clarify.py:102` | `if why := _for_a_person(read):` | Plain code | `read` is all this part gets. The buyer's text is not here |
 | 7 | `apps/read_message.py:62` | `if step.draft:` | Plain code | `step`: `action`, `why` and the `draft` question |
 
 ## Run it

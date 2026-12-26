@@ -24,7 +24,7 @@ Written by `make draft-questions`. Plain code, no LLM call. **Every question is 
 | C31 | Kindly quote SS pipe fittings for 2 TPH boiler project, IBR must | ask: no item in the message | Thank you for your enquiry. We make elbows, tees, reducers, end caps, stub ends, flanges, couplings, unions and nipples. Our sizes run from 1/2 to 6 inch. We make 304, 304L, 316 and 316L. Which fitting do you need, in which size and grade, and how many pieces? |
 | C34 | socket weld elbow 1 inch 304 3000# 60 pcs | person: asks for something we do not sell |  |
 | C38 | 1 1/4 inch 304 elbow 30 pcs | person: a size, schedule or class that is not in our price list |  |
-| C40 | need elbow rate | ask: size_nb_mm missing; grade missing; quantity missing | Thank you for your enquiry. Our sizes run from 1/2 to 6 inch. We make 304, 304L, 316 and 316L. Which size and grade do you need for 90 degree elbow, and how many pieces? |
+| C40 | need elbow rate | ask: size missing; grade missing; quantity missing | Thank you for your enquiry. Our sizes run from 1/2 to 6 inch. We make 304, 304L, 316 and 316L. Which size and grade do you need for 90 degree elbow, and how many pieces? |
 | W01 | 316 ka tee 1 inch 30 nag aur union 1 inch 30 nag bhejna | ask: grade missing | Enquiry ke liye dhanyavaad. Kya threaded union 1 inch (30 pcs) bhi 316 mein chahiye? |
 | W02 | 304L stub end 4 inch 8 nos, weld neck flange 4 inch 8 nos | ask: grade missing | Thank you for your enquiry. Do you need weld neck flange 4 inch (8 pcs) in 304L as well? |
 | W03 | Need 2 inch 316L elbow sch 40, 25 pcs and 2 inch cap 10 pcs | ask: grade missing | Thank you for your enquiry. Do you need end cap 2 inch (10 pcs) in 316L as well? |
@@ -32,7 +32,7 @@ Written by `make draft-questions`. Plain code, no LLM call. **Every question is 
 | W05 | tee 1.5 inch 20 pcs, nipple 1.5 inch ss316 40 pcs | ask: grade missing | Thank you for your enquiry. Do you need equal tee 1-1/2 inch (20 pcs) in 316 as well? |
 | W06 | MS flange 3 inch 4 nos aur elbow 3 inch 6 nos | person: asks for something we do not sell |  |
 | W13 | repeat order, this time 60 pcs | person: wants the same as last time: look up the past order |  |
-| W14 | 304 grade 2 inch 75 pcs ka rate batao | ask: product_type missing | Enquiry ke liye dhanyavaad. Hum elbow, tee, reducer, end cap, stub end, flange, coupling, union aur nipple banate hain. 2 inch 304 (75 pcs) ke liye kaunsi fitting chahiye? |
+| W14 | 304 grade 2 inch 75 pcs ka rate batao | ask: product missing | Enquiry ke liye dhanyavaad. Hum elbow, tee, reducer, end cap, stub end, flange, coupling, union aur nipple banate hain. 2 inch 304 (75 pcs) ke liye kaunsi fitting chahiye? |
 | X01 | ball valve 304 1 inch 12 nos aur tee 304 1 inch 12 nos | person: asks for something we do not sell |  |
 | X02 | threaded elbow 316 3/4 inch 35 pcs | person: asks for something we do not sell |  |
 | X03 | pipe 316L 3 inch sch 10 18 mtr chahiye | person: asks for something we do not sell; not counted in pieces |  |

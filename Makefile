@@ -6,7 +6,7 @@
 .DEFAULT_GOAL := help
 COMPOSE = docker compose --env-file .env -f infra/docker-compose.yml
 
-.PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest eval-extract read-message eval-llm eval-llm-weak choose-prompt eval-llm-gold eval-llm-coupling draft-questions
+.PHONY: help up migrate seed demo down psql test reconcile ingest eval-ingest eval-extract read-message eval-llm eval-llm-weak choose-prompt eval-llm-gold eval-llm-coupling draft-questions read-leads
 
 help:
 > @echo make demo    - start Postgres, create tables, load and verify all 51 CSVs
@@ -26,6 +26,7 @@ help:
 > @echo make eval-llm-gold - the same on 100 synthetic messages, about 5 cents
 > @echo make eval-llm-coupling - the same on every synthetic message with a socket weld coupling, about 2 cents
 > @echo make read-message - follow one message through the reader to the next step and the draft question
+> @echo make read-leads - the LLM reads the 20 best leads, each only once, and the next step is saved, about 1 cent
 > @echo make draft-questions - the question L2C would ask for each practice message, free, nothing is sent
 
 up:
@@ -81,3 +82,6 @@ eval-llm-coupling:
 
 draft-questions:
 > python -m evals.draft_questions
+
+read-leads: migrate
+> python -m apps.read_leads

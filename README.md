@@ -27,12 +27,13 @@ SS 304/316 pipe fittings.
 | Account match and interest gate (Phase 3) | Joins a lead to a known account only when a key fits exactly one; shortlists buyers who show interest, asks the rest one question | 6,009 of 6,009 matches right with the phone number hidden |
 | Lead score (Phase 3) | Seven weighted parts, P1 to P3, reason codes, and a rough order value from the pricing engine | Win rate P1 22.0%, P2 16.8%, P3 13.5%; small orders from new buyers wait in P3; rough value is 0.90 of the quote sent (median) |
 | Ingest (Phase 3) | `make ingest` stores each lead once and saves one decision per lead in a single transaction | 6,240 leads; a second run changes nothing; four partial runs end exactly like one full run |
-| Requirement baseline (Phase 4, in progress) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 messages Claude wrote to be hard for it |
-| Requirement extractor, the LLM agent (Phase 4, in progress) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Exam, taken once: 48 of 50 held-out messages fully right (likely range 87% to 99%), plain code 28; 1 message with an invented detail; about 0.47 US dollars per 1,000 messages. Claude wrote both the messages and the prompt. Known mistake: it called a socket weld coupling "not our product" in 12 of 38 synthetic messages; a plain-code catalogue check behind it repaired all 12 |
-| One question (Phase 4, in progress) | Plain code decides what comes next: ready to price, ask **one** question, or give it to a person. The question is a draft in English, Hinglish or Hindi. It is never sent, and it never contains a word of the buyer's text | Drafts for all 64 practice messages in [docs/reports/phase4_questions.md](docs/reports/phase4_questions.md); 2,189 of 5,083 synthetic leads would need a question |
+| Requirement baseline (Phase 4) | One checked shape for what a buyer asked for, a marking script that separates missed, wrong and invented details, and a repaired answer key | Plain code reads 457 of 457 repaired synthetic messages but 9 of 40 messages Claude wrote to be hard for it |
+| Requirement extractor, the LLM agent (Phase 4) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Exam, taken once: 48 of 50 held-out messages fully right (likely range 87% to 99%), plain code 28; 1 message with an invented detail; about 0.47 US dollars per 1,000 messages. Claude wrote both the messages and the prompt. Known mistake: it called a socket weld coupling "not our product" in 12 of 38 synthetic messages; a plain-code catalogue check behind it repaired all 12 |
+| One question (Phase 4) | Plain code decides what comes next: ready to price, ask **one** question, or give it to a person. The question is a draft in English, Hinglish or Hindi. It is never sent, and it never contains a word of the buyer's text | Drafts for all 64 practice messages in [docs/reports/phase4_questions.md](docs/reports/phase4_questions.md); 2,189 of 5,083 synthetic leads would need a question |
+| Reading leads (Phase 4) | `make read-leads` lets the LLM read the best leads in the queue, saves every answer at once with its cost, and adds hints for whoever approves the price. Same model, prompt and form: never read twice | Rehearsed on the full synthetic database with a stand-in for the LLM: 20 leads read, a second run makes no call and changes nothing |
 
-460 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
-for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
+478 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+for the lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
 ## Honest limits
@@ -70,13 +71,14 @@ This project sits on the seller's side of that line. It knows the seller's own c
 price band and approval rules, and it is designed to carry a deal past the quote into
 order, invoice and payment. The two could work together rather than compete.
 
-## Next: a slimmer MVP
+## The slimmer MVP, and what is next
 
 One end-to-end path with a single LLM agent:
 
 IndiaMART lead → normalise and dedupe (built) → interest gate and lead score (built) →
-**requirement extraction (the only LLM agent, in progress)** → pricing engine and guardrail (built) →
-director approval → quote draft.
+**requirement extraction, the only LLM agent (built)** → one draft question if something is missing (built) →
+pricing engine and guardrail (built) → director approval → quote draft. The last two, and the wiring to the pricing
+engine, come next.
 
 The agent had a baseline to beat. A plain-code reader already handles the synthetic enquiries, so
 the LLM was judged on 50 held-out messages its prompt was never tuned on, and won 48 to 28. Claude wrote
@@ -91,7 +93,7 @@ payments. Those stay in the full plan below.
 
 | Phase | Plan |
 |---|---|
-| 4 | First LLM agent: requirement extraction; buyer reorder and credit models |
+| 4 | Buyer reorder and credit models (the LLM agent of this phase is built) |
 | 5 | Account research, product search (RAG), pitch drafting with cited sources |
 | 6 | LangGraph state machine with a supervisor over the agents |
 | 7 | Chat negotiation with a critic, and a human approval console |
@@ -129,6 +131,7 @@ make choose-prompt                   # the last two prompts, 64 messages three t
 make eval-llm-gold                   # 100 easy synthetic messages, about 5 cents
 make eval-llm-coupling               # one product the LLM often gets wrong, 38 messages, about 2 cents
 make draft-questions                 # the question L2C would ask for each practice message, free, never sent
+make read-leads                      # the LLM reads the 20 best leads once and saves the next step, about 1 cent
 ```
 
 ## Repository layout
@@ -136,14 +139,14 @@ make draft-questions                 # the question L2C would ask for each pract
 | Folder | Contents |
 |---|---|
 | `core/pricing/` | Pricing engine, guardrail, approval rules |
-| `core/leads/` | Normalise, dedupe, flags, spec reader, account match, interest gate, order value, score, pipeline |
+| `core/leads/` | Normalise, dedupe, flags, spec reader, account match, interest gate, order value, score, pipeline; the requirement form, readers, catalogue check, next step and hints |
 | `core/clock.py` | A clock that tests can control |
 | `adapters/indiamart/` | Lead model, pull rules, fake API, replay runner, real adapter (off) |
-| `adapters/db/` | Saves leads and decisions in Postgres |
+| `adapters/db/` | Saves leads, decisions, LLM readings and next steps in Postgres |
 | `agents/` | The one LLM agent (requirement extractor) and its fake |
 | `prompts/` | Versioned prompts |
 | `adapters/llm/` | LLM provider (off), prices and the spending cap |
-| `apps/` | The `make ingest` and `make read-message` commands |
+| `apps/` | The `make ingest`, `make read-message` and `make read-leads` commands |
 | `evals/` | Scripts that grade results against the dataset's answer keys |
 | `tests/` | Unit and property tests |
 | `infra/` | Docker Compose and Alembic migrations |

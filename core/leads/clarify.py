@@ -29,6 +29,7 @@ SCHEDULES = ("S10", "S40")
 CLASSES = {"FLGSO": 150, "FLGWN": 150, "CPL": 3000, "UNI": 3000, "NIP": 3000}
 # Without these four nothing can be quoted. A missing schedule is not asked for (A-38).
 NEEDED = ("product_type", "size_nb_mm", "grade", "quantity")
+PLAIN = {"product_type": "product", "size_nb_mm": "size", "grade": "grade", "quantity": "quantity"}
 
 WORDS = {
     ENGLISH: {
@@ -109,7 +110,7 @@ def next_step(read: Requirement, language: str = ENGLISH, page: LineHint | None 
     if not gaps:
         return NextStep(READY)
     asks = tuple((i, f) for i, g in gaps.items() for f in g)
-    why = tuple(f"{f} missing" for f in NEEDED if any(f == a for _, a in asks))
+    why = tuple(f"{PLAIN[f]} missing" for f in NEEDED if any(f == a for _, a in asks))
     return NextStep(ASK, why, asks, f"{w['thanks']} {_question(read.lines, gaps, w)}")
 
 

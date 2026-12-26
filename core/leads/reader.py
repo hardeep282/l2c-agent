@@ -1,4 +1,4 @@
-"""Which reader L2C uses for buyer messages (step 4.6, ADR-040). Plain code; the LLM is handed in from outside.
+"""Which reader L2C uses for buyer messages (step 4.6, ADR-040, Hardeep's decision). Plain code; the LLM is handed in from outside.
 
   llm   the LLM reads every message, and plain code checks "not our product" against the catalogue
   mix   free code first, the LLM only when free code is unsure, with the same check. Free code never reads the city,
@@ -16,10 +16,13 @@ READER = "llm"
 CHOICES = ("llm", "mix", "code")
 
 
-def chosen_reader(llm: Extractor, kind: str = READER) -> Extractor:
+def first_reader(llm: Extractor, kind: str = READER) -> Extractor:
+    """Whoever reads the message, before the catalogue check."""
     if kind not in CHOICES:
         raise ValueError(f"unknown reader {kind!r}, use one of {', '.join(CHOICES)}")
-    plain = PlainCodeExtractor()
-    if kind == "code":
-        return plain
-    return CatalogueChecked(MixedExtractor(llm, plain) if kind == "mix" else llm, plain)
+    return {"llm": llm, "mix": MixedExtractor(llm, PlainCodeExtractor()), "code": PlainCodeExtractor()}[kind]
+
+
+def chosen_reader(llm: Extractor, kind: str = READER) -> Extractor:
+    first = first_reader(llm, kind)
+    return first if kind == "code" else CatalogueChecked(first)

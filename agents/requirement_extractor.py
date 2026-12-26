@@ -104,6 +104,13 @@ class RequirementExtractor:
         self.prompt_version, self._system = load_prompt(prompt)
         self._schema = answer_schema()
 
+    @property
+    def setup(self) -> str:
+        """Prompt version and a fingerprint of all that shapes an answer: model, prompt text and answer shape.
+        A saved answer counts only for the same setup. It is the same fingerprint the exam used."""
+        parts = (self.client.model, self._system, json.dumps(self._schema, sort_keys=True))
+        return f"{self.prompt_version}/{hashlib.sha256(chr(31).join(parts).encode()).hexdigest()[:16]}"
+
     def worst_case(self, user: str) -> Decimal:
         """The most one call can cost. A token is at least one byte, so bytes can only overstate it."""
         sent = len(self._system.encode()) + len(user.encode()) + len(json.dumps(self._schema)) + OVERHEAD_TOKENS
