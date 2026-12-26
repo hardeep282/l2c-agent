@@ -47,9 +47,29 @@ Phase 5 — Price, approval, quote draft (MVP form). With it the MVP is complete
 
 **Corrections.** The Phase 4 handoff said the old costs match exactly; 25 lines are off by one paisa (ADR-049). And it is not always true that a price below target needs two things in return: more than 12% below the opening price it goes to the Director even without them (ADR-045).
 
-**Confirmed on Hardeep's laptop:** nothing of Phase 5 yet. Every number above comes from Claude's workspace (Python 3.12, Postgres 18, Linux), where free code stood in for the LLM's answers.
+**Confirmed on Hardeep's laptop:** steps 5.1 to 5.6, on 26 Dec 2026, in two runs with nineteen commands. Every line matched what was expected.
 
-**Risks and open questions.** No login (ADR-047). No stock, lead time or credit check. No real buyer's message, no real price list. GST not checked by a CA. Q-03 to Q-07 stay open.
+| Command | Result on the laptop |
+|---|---|
+| `python -m pytest -q` | 579 passed in 123.30 s |
+| `make quotes`, twice | new 12, then same 12: a second run writes nothing |
+| `make approvals` | waiting 12, Rs 57,51,870 without GST; 5 of them, Rs 40,87,750, for the Director |
+| approve QD-00004/1 as Sales Manager | refused: "It needs: Director." |
+| approve QD-00010/1 as Sales Manager, QD-00004/1 as Director | approved |
+| change QD-00002/1 to Rs 2,000 | refused: "BLOCK: below floor: not offered" |
+| change QD-00002/1 to Rs 2,260 for two things in return | version 2, Rs 1,35,600, waits for the Director, then approved |
+| `document` for the three approved quotes | three pages in `out/quotes`, none for anything not approved |
+| `make whole-path` | eight stages of QD-00002/2, read by claude-haiku-5-5 for 0.0005 US dollars |
+| `make eval-quotes` | RESULT: PASS |
+
+There the real LLM had read the leads. In Claude's workspace (Python 3.12, Postgres 18, Linux), where the full-size numbers above come from, free code stood in for it. Hardeep played the Sales Manager and the Director himself: the rule about roles was tested, two different people were not.
+
+**What the runs showed.** Two questions for the Director. Nothing was changed in the code, because it does what was agreed.
+
+- Q-08: the buyer of QD-00002 was refused at Rs 2,000 although he is only Rs 9,400 or one order short of the rule for loyal customers. The message does not say so.
+- Q-09: at the target price (11.4% below the opening price) the Sales Manager can agree without getting anything in return. Rs 6 a piece lower it takes two things in return and the Director. For Rs 360 less the company got the better deal, but the rule makes the worse one easier.
+
+**Risks and open questions.** No login (ADR-047). No stock, lead time or credit check. No real buyer's message, no real price list. GST not checked by a CA. Q-03 to Q-09 stay open. The quote pages of QD-00004 and QD-00002 are still to be read by Hardeep.
 
 **Next phase plan.** To be decided with Hardeep. Candidates: real or realistic messages and a new exam, a small web page with a login for approvals, or the next part of the full plan.
 

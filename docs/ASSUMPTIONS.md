@@ -40,6 +40,8 @@ Status: OPEN = to be confirmed by the owner before real use.
 | Q-05 | Telephony and WhatsApp providers for shadow mode, or stay on fakes? | Phase 8 |
 | Q-06 | AWS account for deployment? | Phase 11 |
 | Q-07 | Legal sign-off (TRAI, DPDP) - required before ANY real outbound contact | Go-live |
+| Q-08 | Should a refusal below the floor say how close the buyer is to the rule for loyal customers (3 orders or Rs 10 lakh in 12 months)? | Real use; the Director decides |
+| Q-09 | Should a discount down to the target (up to 11.4% on QD-00002) be possible without anything in return? | Real use; the Director decides |
 
 ## Assumptions added in Phase 3
 

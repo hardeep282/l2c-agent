@@ -10,7 +10,7 @@ SS 304/316 pipe fittings.
 > draft: cleaned, scored, read by the one LLM agent, priced by plain code, approved by a person. Nothing is ever
 > sent to a buyer. The LLM agent passed its one-time exam: 48 of 50 held-out messages fully right against 28 for
 > plain code. Claude wrote those messages, not real buyers ([result and limits](docs/reports/phase4_exam.md)).
-> Phases 0 to 4 are confirmed on Hardeep's laptop; Phase 5 (quotes) is tested in Claude's workspace, his check is to come.
+> Phases 0 to 5 are confirmed on Hardeep's laptop (26 December 2026).
 
 ```mermaid
 flowchart LR
