@@ -20,6 +20,7 @@ from apps.ingest import ingest
 from apps.quotes import Refused, change, decide, document, listing, make, show
 from apps.read_leads import read_leads
 from core.clock import FakeClock
+from core.quotes.card import card
 from core.quotes.document import render
 from core.quotes.money import inr
 from tests.quote_data import BUTT, item, policy, req
@@ -246,6 +247,15 @@ def test_a_warning_for_us_is_not_a_remark_for_the_buyer(made):
     saved = store.load(conn, small, 1)
     assert any("minimum order" in n["card"] for n in saved.row["notes"])
     assert "minimum" not in render(app.buyer_quote(saved, "x", "y"))
+
+
+def test_the_card_explains_a_certificate_the_buyer_asked_for(made):
+    conn, _, small, *_ = made
+    saved = store.load(conn, small, 1)
+    row = {**saved.row, "requirement": {**saved.row["requirement"], "certifications": ["TPI", "OTHER"]}}
+    text = card(row, saved.lines, "waiting", "TPI required", "x", NOW)
+    assert "Also asked for: TPI, third-party inspection: an independent company" in text and "Also asked for: another certificate" in text
+    assert "Also asked for" not in card(saved.row, saved.lines, "waiting", "", "x", NOW)
 
 
 # ---------------------------------------------------------------- the commands

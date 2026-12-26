@@ -16,6 +16,10 @@ from core.quotes.draft import APPROVED, WAITING
 from core.quotes.money import inr
 
 WHO = {Approver.SALES_MANAGER: "Sales Manager", Approver.DIRECTOR: "Director", Approver.DIRECTOR_AND_FINANCE: "Director and Finance Head"}
+CERTIFICATE = {"MTC": "MTC, mill test certificate: the maker's own test report for this steel",
+               "IBR": "IBR, Indian Boiler Regulations: approval for parts of a steam boiler",
+               "TPI": "TPI, third-party inspection: an independent company checks the goods before they leave us",
+               "OTHER": "another certificate, see the message"}
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u200e\u200f\u202a-\u202e\u2066-\u2069]")
 
 
@@ -32,10 +36,12 @@ def card(row: Mapping, lines: Iterable[Mapping], state: str, message: str, compa
     """row and lines: one stored version (quote_drafts, quote_draft_lines). state: waiting, approved, rejected or expired."""
     o, target, floor, cost = (Decimal(row[k]) for k in ("offer_value", "target_value", "floor_value", "cost_value"))
     approver = Approver(row["approver"])
+    read = Requirement.model_validate(row["requirement"])
     out = [f"QUOTE {row['quote_id']}/{row['version']}   {state.upper()}   valid until {row['valid_until']:%d %b %Y}",
            f"Buyer: {clean(company) or 'no company'}   lead from {received:%d %b %Y}", "",
            "The buyer wrote:", *quoted(message), "",
-           "What was read:", *(f"  {n}. {describe(x)}" for n, x in enumerate(Requirement.model_validate(row["requirement"]).lines, 1))]
+           "What was read:", *(f"  {n}. {describe(x)}" for n, x in enumerate(read.lines, 1)),
+           *(f"  Also asked for: {CERTIFICATE[c]}" for c in read.certifications)]
     if row["look_twice"]:
         out += ["", "LOOK TWICE:", *(f"  - {h}" for h in row["look_twice"])]
     out += ["", f"{'Line':<5}{'Product':<26}{'Pieces':>7}{'Offer':>9}{'Target':>9}{'Floor':>9}{'Margin':>9}"]

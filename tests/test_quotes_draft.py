@@ -8,7 +8,7 @@ import pytest
 from core.pricing.approval import Approver
 from core.quotes.account import History
 from core.quotes.card import clean, quoted
-from core.quotes.document import BuyerQuote, QuoteItem, render, taxes
+from core.quotes.document import CONTACT_PHONE, BuyerQuote, QuoteItem, render, taxes
 from core.quotes.draft import (APPROVED, EXPIRED, REJECTED, WAITING, CannotChange, Standing, changed_draft, opening_draft, status, valid_until)
 from core.quotes.offer import NotAllowed
 from tests.quote_data import COSTS, T0, D, item, lead, req, tables
@@ -127,6 +127,12 @@ def test_the_page_says_draft_and_adds_up():
     assert "<b>Kalinga" in page and "Sons <b>" not in page
     other = render(buyer(credit_days=0, deliver_to="Bihar", company=None, city=None))
     assert "100% advance" in other and "IGST 18%" in other and "For: <b>the buyer</b>" in other
+
+
+def test_the_buyer_sees_whom_to_call():
+    page = render(buyer())
+    assert "Your contact: <b>Subhash Patnaik, Sales Manager</b>" in page
+    assert set("".join(ch for ch in CONTACT_PHONE if ch.isdigit())[2:]) == {"0"} and CONTACT_PHONE in page      # no real number in a public repository
 
 
 def test_the_page_has_no_place_for_an_internal_number():

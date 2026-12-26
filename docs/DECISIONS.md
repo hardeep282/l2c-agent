@@ -248,3 +248,8 @@ Rejected: a Word or PDF library (a browser prints the page to PDF, and there is 
 ## ADR-049 One paisa is reported, not hidden
 The handoff of Phase 4 said that all 4,024 lines of first quotes get exactly the same costs. With an exact comparison it is 3,999. In the other 25 the freight for one piece is exactly half a paisa (0.945, 5.805, 11.655). Our Decimal code rounds that up; the generator used floating-point numbers and rounded down. In one line this moves a price by one rupee. The report shows both counts. The money rule was not changed to reach a perfect score.
 Rejected: a tolerance that hides the difference; rounding down (it would copy an accident of floating point).
+
+## ADR-050 The quote names one sales contact, and the card explains certificates
+Found while Hardeep read the quote page of QD-00004 as the buyer would: nobody to call. The page now names one contact and a phone number. This is the only name from inside the company on it, it is the same on every quote, and it is not the name of the person who approved (ADR-048 stays true for that). Both are made up. A real phone number must not be in this public repository; for real use they come from `.env`.
+The same reading showed that the card said "TPI" without an explanation, on an order of Rs 9,56,800 that had already been approved. A yes to a word the approver does not know is not a check. The card now spells out MTC, IBR and TPI. Only the printing changed: the saved notes are part of the fingerprint (ADR-046), and rewording them would have cancelled every approval of a quote with a certificate.
+Rejected: raising RULES_VERSION for a better wording (new versions and new approvals for the same prices); printing the approver's name (the buyer doesn't need it).

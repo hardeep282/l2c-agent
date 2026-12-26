@@ -1,7 +1,7 @@
 """The quote draft as a page a buyer could read (step 5.5). Plain code, no AI, and nothing here can send it.
 
 BuyerQuote is the lock: it has no field for a cost, a margin, a floor, a target or a name inside our company,
-so none of them can be printed by mistake. Text from outside is escaped before it goes into the page.
+so none of them can be printed by mistake. The one name on the page is the sales contact below (ADR-050). Text from outside is escaped before it goes into the page.
 """
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -13,6 +13,9 @@ from core.quotes.money import inr
 from core.quotes.price import HOME_STATE
 
 SELLER = "Demo Industries Pvt Ltd"
+# Whom the buyer can call. Made up. A real number never goes into this public repository: read it from .env then (ADR-050).
+CONTACT = "Subhash Patnaik, Sales Manager"
+CONTACT_PHONE = "+91 00000 00000 (made-up number)"
 PAISA = Decimal("0.01")
 
 
@@ -84,7 +87,7 @@ def render(q: BuyerQuote) -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>DRAFT quotation {e(q.number)}</title><style>{CSS}</style></head><body>
 <h1>Quotation {e(q.number)}, version {q.version}</h1>
-<p>{e(SELLER)}, {e(HOME_STATE)}</p>
+<p>{e(SELLER)}, {e(HOME_STATE)}<br>Your contact: <b>{e(CONTACT)}</b>, phone {e(CONTACT_PHONE)}</p>
 <div class=draft>DRAFT. Approved inside the company, not sent to anybody. Not a tax invoice. All data is synthetic.</div>
 <p>For: <b>{where}</b><br>Date: {q.made:%d %b %Y}<br>Valid until: {q.valid_until:%d %b %Y}</p>
 <table><tr><th>#</th><th>Item</th><th>HSN</th><th class=n>Quantity</th><th class=n>Rate (Rs)</th><th class=n>Amount (Rs)</th></tr>
