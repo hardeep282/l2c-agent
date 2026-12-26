@@ -21,7 +21,7 @@ Run once on Hardeep's laptop with `python -m evals.eval_llm locked --final`, rep
 
 City, date, certificates and so on: 21 of 21 right, 1 invented. Three runs gave 48, 48 and 49; the first one is the score. The mix asked the LLM for 36 of the 50.
 
-**What the table hides:** it counts items only. Free code never reads the city, the certificates or the budget. When it is sure and answers alone, those are lost: in 6 of 50 messages with the mix, in none with the LLM. This was noticed after the exam, and it is why the LLM reads every message now (ADR-040).
+**What the table hides:** it counts items only. Free code never reads the city, the certificates or the budget. When it is sure and answers alone, those are lost. With the mix 6 of the 50 messages lost something around the items, 5 of them the city or a certificate; with the LLM none did. This was noticed after the exam, and it is why the LLM reads every message now (ADR-040).
 
 Cost: 0.47 US dollars per 1,000 messages. Middle time 1.8 seconds, slowest 11.8.
 
