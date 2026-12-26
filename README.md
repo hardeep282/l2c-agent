@@ -31,7 +31,7 @@ SS 304/316 pipe fittings.
 | Requirement extractor, the LLM agent (Phase 4, in progress) | Claude Haiku 5.5 fills in that shape. Off by default, hard spending cap, versioned prompt, every answer checked by plain code | Exam, taken once: 48 of 50 held-out messages fully right (likely range 87% to 99%), plain code 28; 1 message with an invented detail; about 0.47 US dollars per 1,000 messages. Claude wrote both the messages and the prompt. Known mistake: it called a socket weld coupling "not our product" in 12 of 38 synthetic messages; a plain-code catalogue check behind it repaired all 12 |
 | One question (Phase 4, in progress) | Plain code decides what comes next: ready to price, ask **one** question, or give it to a person. The question is a draft in English, Hinglish or Hindi. It is never sent, and it never contains a word of the buyer's text | Drafts for all 64 practice messages in [docs/reports/phase4_questions.md](docs/reports/phase4_questions.md); 2,189 of 5,083 synthetic leads would need a question |
 
-457 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
+460 automated tests. Coverage is 100% for the pricing code (enforced by `make test`) and
 for the Phase 3 lead-processing code (`core/leads/`). Every Phase 3 number, next to what it does *not* show, is in
 [docs/reports/phase3_ingestion.md](docs/reports/phase3_ingestion.md), written by `make eval-ingest`.
 
@@ -122,6 +122,7 @@ make ingest                          # leads in, decisions and work queue out
 make eval-ingest                     # grade every Phase 3 step, write the report
 make eval-extract                    # grade how well buyer messages are read (no LLM yet)
 make read-message                    # follow one message to the next step; free while the LLM is off
+                                     # line by line in VS Code: docs/DEBUGGING.md
 make eval-llm                        # compare plain code, LLM and mix; needs a key, about 3 cents
 make eval-llm-weak                   # old prompt against new on 14 weak-spot messages, about 2 cents
 make choose-prompt                   # the last two prompts, 64 messages three times each, about 16 cents
@@ -147,7 +148,7 @@ make draft-questions                 # the question L2C would ask for each pract
 | `tests/` | Unit and property tests |
 | `infra/` | Docker Compose and Alembic migrations |
 | `data/` | Dataset generator and loader (the dataset itself is not committed) |
-| `docs/` | `DECISIONS.md` (design decisions) and `ASSUMPTIONS.md` (assumptions and open questions) |
+| `docs/` | `DECISIONS.md` (design decisions), `ASSUMPTIONS.md` (assumptions and open questions), `DEBUGGING.md` (watch the code run in VS Code) |
 
 ## Key decisions
 

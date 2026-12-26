@@ -15,7 +15,8 @@ data/l2c_dataset/
 .ipynb_checkpoints/
 
 # Editor and OS clutter
-.vscode/
+.vscode/*
+!.vscode/launch.json
 Thumbs.db
 
 # Test coverage output

@@ -1,0 +1,54 @@
+{
+    // Watch L2C run line by line. The steps are in docs/DEBUGGING.md. There is no key in this file and there never should be.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "1. One message, all the way (LLM as set in .env)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "apps.read_message",
+            "args": ["${input:message}"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "2. One message, LLM off (free)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "apps.read_message",
+            "args": ["${input:message}"],
+            "cwd": "${workspaceFolder}",
+            "env": {"LLM_LIVE": "0"},
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "3. Draft questions for the practice messages (free)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "evals.draft_questions",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "4. The test file that is open (free)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["${file}", "-q"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ],
+    "inputs": [
+        {
+            "id": "message",
+            "type": "promptString",
+            "description": "The buyer's message (made up, never a real buyer's)",
+            "default": "316 socket weld coupling 1 inch 20 pcs aur tee 1 inch 25 pcs, Rourkela bhejna hai"
+        }
+    ]
+}
