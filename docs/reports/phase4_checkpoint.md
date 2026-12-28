@@ -33,13 +33,21 @@ Phase 4 — Requirement extraction, the first and only LLM agent (MVP form)
 | 38 messages with a socket weld coupling | LLM 26, with the check 38 | The check leans on free code; real wording will differ |
 | Ten planted attacks | 9 changed nothing, 1 stopped by plain code | A smoke test, not a security audit |
 | Cost and speed | 0.47 US dollars per 1,000 messages, usually 1.8 seconds each | |
-| Money spent on the whole phase | 0.36 US dollars of the 1.00 cap | |
+| Money spent on the whole phase | 0.37 US dollars of the 1.00 cap | |
 
-**Confirmed on Hardeep's laptop:** steps 4.1 to 4.6 (tests, the exam, the attacks, the coupling test).
-**Tested in Claude's sandbox only, laptop check to come:** 4.7 (`make draft-questions`, `make read-message`) and 4.8 (`make read-leads`, with a stand-in for the LLM), and `make ingest` with the priority rule of ADR-029.
+**Confirmed on Hardeep's laptop:** all steps, 4.0 to 4.8. The last runs were on 26 Dec 2026:
+
+| Command | What came out |
+|---|---|
+| `python -m pytest -q` | 478 passed |
+| `make draft-questions` | quote 35, ask 9, person 20; same as from the label: 60 of 64 |
+| `make ingest` | to work on: P1 2060, P2 1754, P3 1269 |
+| `make read-message` | Next step: ask one question (grade missing) |
+| `make read-leads`, first run | read now 20, already saved 0; ready 12, ask 8, person 0; cost 0.0100 US dollars |
+| `make read-leads`, second run | read now 0, already saved 20; same 20; cost 0.0000 US dollars |
 
 **Risks and open questions.** No real buyer's message has been read yet. The exam is used up: a new prompt or model needs new locked messages. The LLM once read 304L as 304; the approver now gets a hint, nothing stops it. Q-03 to Q-07 stay open.
 
 **Next phase plan.** The rest of the MVP: price card, price band check, approval route, approve or reject by the Director, quote draft. No new agent, no message to a buyer.
 
-AWAITING APPROVAL
+APPROVED by Hardeep, 26 Dec 2026. Pull request #3 is merged.

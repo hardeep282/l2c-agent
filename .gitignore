@@ -25,3 +25,6 @@ htmlcov/
 
 # Step check logs (read by Claude, not committed)
 logs/
+
+# Quote pages written by L2C
+out/

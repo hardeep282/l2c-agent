@@ -38,3 +38,18 @@ CITY_ALIASES: dict[str, str] = {
     "bezawada": "Vijayawada",
     "secunderabad": "Hyderabad",
 }
+
+# The state each of these cities is in: decides the freight and the kind of GST of a quote (step 5.1).
+CITY_STATE: dict[str, str] = {city: state for state, cities in {
+    "Andhra Pradesh": ("Vijayawada", "Visakhapatnam"),
+    "Bihar": ("Muzaffarpur", "Patna"),
+    "Chhattisgarh": ("Bhilai", "Korba", "Raigarh", "Raipur"),
+    "Delhi": ("New Delhi",),
+    "Gujarat": ("Ahmedabad", "Rajkot", "Vadodara"),
+    "Jharkhand": ("Bokaro", "Dhanbad", "Jamshedpur", "Ranchi"),
+    "Maharashtra": ("Mumbai", "Nagpur", "Pune"),
+    "Odisha": ("Angul", "Balasore", "Berhampur", "Bhubaneswar", "Cuttack", "Jajpur", "Jharsuguda", "Paradip", "Rourkela", "Sambalpur"),
+    "Tamil Nadu": ("Chennai", "Coimbatore"),
+    "Telangana": ("Hyderabad",),
+    "West Bengal": ("Asansol", "Durgapur", "Haldia", "Howrah", "Kolkata"),
+}.items() for city in cities}
